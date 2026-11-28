@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -21,8 +22,15 @@ class PlazaApi {
   /// 未读消息数：底部「广场」红点和广场里的「N 条新消息」
   final ValueNotifier<int> unread = ValueNotifier<int>(0);
 
-  /// 刷新未读数；没登录时清零。失败不打扰用户
-  Future<void> refreshUnread() async {
+  /// 刷新未读数；没登录时清零。失败不打扰用户。
+  /// 手动刷新（回到前台、刷新广场等）会把定时查询的间隔重置为最短。
+  Future<void> refreshUnread() => _refreshUnread(fromPoll: false);
+
+  Future<void> _refreshUnread({required bool fromPoll}) async {
+    if (!fromPoll && _polling) {
+      _pollInterval = pollMin;
+      _schedulePoll();
+    }
     if (!account.isLoggedIn) {
       unread.value = 0;
       return;
@@ -34,6 +42,53 @@ class PlazaApi {
     } catch (error) {
       debugPrint('刷新未读消息失败: $error');
     }
+  }
+
+  // ---------- 前台定时查未读 ----------
+  // 服务端没有长连接推送（PHP-FPM 扛不住），改为前台轮询：默认 60 秒查一次，
+  // 连续没有变化就把间隔翻倍，最长 5 分钟；有新消息或手动刷新时重置为 60 秒。
+  // 退到后台停止，电视上不查。服务端未读数走 Redis 缓存，一次请求只读一次缓存。
+
+  static const pollMin = Duration(seconds: 60);
+  static const pollMax = Duration(minutes: 5);
+
+  Timer? _pollTimer;
+  Duration _pollInterval = pollMin;
+  bool _polling = false;
+
+  /// App 在前台时调用（启动、回到前台）
+  void startPolling() {
+    if (_polling) return;
+    _polling = true;
+    _pollInterval = pollMin;
+    _schedulePoll();
+  }
+
+  /// App 退到后台或关闭时调用
+  void stopPolling() {
+    _polling = false;
+    _pollTimer?.cancel();
+    _pollTimer = null;
+  }
+
+  void _schedulePoll() {
+    _pollTimer?.cancel();
+    if (!_polling) return;
+    _pollTimer = Timer(_pollInterval, _pollOnce);
+  }
+
+  Future<void> _pollOnce() async {
+    if (!_polling) return;
+    final before = unread.value;
+    if (!DeviceProfile.isTv && account.isLoggedIn) {
+      await _refreshUnread(fromPoll: true);
+    }
+    if (!_polling) return;
+    final doubled = _pollInterval * 2;
+    _pollInterval = unread.value != before
+        ? pollMin
+        : (doubled > pollMax ? pollMax : doubled);
+    _schedulePoll();
   }
 
   /// 消息列表；[cursor] 传上一页的 nextCursor，第一页传 0

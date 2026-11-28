@@ -52,7 +52,8 @@ class ApiClient {
     }
     _dio.interceptors.insert(
       0,
-      SignInterceptor(targetHost: Uri.parse(_dio.options.baseUrl).host),
+      SignInterceptor(
+          targetHost: Uri.parse(_dio.options.baseUrl).host, retryDio: _dio),
     );
   }
 

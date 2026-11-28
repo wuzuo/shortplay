@@ -6,6 +6,11 @@ class PlaybackPreferences {
   static const preferenceKey = 'default_playback_definition_v1';
   static const definitions = ['auto', '360p', '480p', '540p', '720p', '1080p'];
   static final defaultDefinition = ValueNotifier<String>('auto');
+
+  /// 播放倍速：选过一次后，以后看任何剧都用这个倍速
+  static const speedKey = 'playback_speed_v1';
+  static const speeds = [0.75, 1.0, 1.25, 1.5, 2.0, 3.0];
+  static final playbackSpeed = ValueNotifier<double>(1.0);
   static Future<void> _writes = Future<void>.value();
 
   static String label(String value) =>
@@ -21,7 +26,22 @@ class PlaybackPreferences {
         final prefs = await SharedPreferences.getInstance();
         final value = prefs.getString(preferenceKey);
         defaultDefinition.value = definitions.contains(value) ? value! : 'auto';
+        final speed = prefs.getDouble(speedKey);
+        playbackSpeed.value =
+            speed != null && speeds.contains(speed) ? speed : 1.0;
       });
+
+  /// 保存倍速。内存里立即生效，写盘失败只记日志（不影响当前播放）
+  static Future<void> saveSpeed(double speed) {
+    if (!speeds.contains(speed)) return Future<void>.value();
+    playbackSpeed.value = speed;
+    return _enqueue(() async {
+      final prefs = await SharedPreferences.getInstance();
+      if (!await prefs.setDouble(speedKey, speed)) {
+        debugPrint('倍速保存失败');
+      }
+    });
+  }
 
   static Future<void> save(String definition) {
     if (!definitions.contains(definition)) throw ArgumentError('不支持的默认清晰度');

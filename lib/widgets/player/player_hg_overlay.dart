@@ -253,11 +253,22 @@ extension _HgLayouts on PlayerControlsOverlay {
 class _HgPausedIcon extends StatelessWidget {
   const _HgPausedIcon();
   @override
-  Widget build(BuildContext context) => AppIcon(
-        'play',
-        size: 76,
-        color: Colors.white.withValues(alpha: 0.82),
-        shadows: const [Shadow(color: Colors.black38, blurRadius: 16)],
+  // 暂停时画面中间的播放按钮：56dp 半透明深色圆底 + 细白边 + 24 号白色图标。
+  // 不用毛玻璃（每帧模糊视频画面会增加发热）。三角形视觉重心偏左，右移 2dp。
+  Widget build(BuildContext context) => Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.black.withValues(alpha: 0.32),
+          border: Border.all(
+              color: Colors.white.withValues(alpha: 0.22), width: 0.8),
+        ),
+        alignment: Alignment.center,
+        child: const Padding(
+          padding: EdgeInsets.only(left: 2),
+          child: AppIcon('play', size: 24, color: Colors.white),
+        ),
       );
 }
 

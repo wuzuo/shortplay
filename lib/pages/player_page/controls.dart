@@ -121,12 +121,15 @@ extension _PlayerControls on _PlayerPageState {
     final idx = speeds.indexOf(_playbackSpeed);
     _playbackSpeed = speeds[(idx + 1) % speeds.length];
     _applyRate(_playbackSpeed);
+    unawaited(PlaybackPreferences.saveSpeed(_playbackSpeed));
     _refresh();
   }
 
   void _onSpeedChanged(double value) {
     _playbackSpeed = value;
     _applyRate(value);
+    // 记住倍速：以后看任何剧都用这个倍速
+    unawaited(PlaybackPreferences.saveSpeed(value));
     _refresh();
   }
 

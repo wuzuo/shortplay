@@ -87,10 +87,25 @@ class PlazaPageState extends State<PlazaPage> {
     if (_activated) unawaited(_reload());
   }
 
-  /// 第一次切到广场时加载；之后再切回来不重复加载
-  void onShown() {
-    if (_activated) return;
+  DateTime? _lastShownRefresh;
+
+  /// 每次切到广场都在后台刷新最新数据（列表先保留旧内容，不会白屏）。
+  /// [reselected] 为 true 表示已经在广场又点了一次：先滚回顶部。
+  /// 3 秒内连续点只刷新一次，避免狂点产生大量请求。
+  void onShown({bool reselected = false}) {
+    if (reselected && _scroll.hasClients && _scroll.offset > 0) {
+      unawaited(_scroll.animateTo(0,
+          duration: const Duration(milliseconds: 300), curve: Curves.easeOut));
+    }
+    final now = DateTime.now();
+    final last = _lastShownRefresh;
+    if (_activated &&
+        last != null &&
+        now.difference(last) < const Duration(seconds: 3)) {
+      return;
+    }
     _activated = true;
+    _lastShownRefresh = now;
     unawaited(_reload());
   }
 

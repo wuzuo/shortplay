@@ -7,6 +7,11 @@
 int weeou_sign(const char *method, const char *path,
                const char *query, const char *body, int body_len,
                char *out_buf);
+// 签名 v2（设备绑定）：device_id_hex 为空时生成注册请求的签名
+int weeou_sign2(const char *device_id_hex, const char *device_key_hex,
+                const char *method, const char *path,
+                const char *query, const char *body, int body_len,
+                char *out_buf);
 
 // iOS-specific bridge entry point (registers HTTP callbacks into the C core).
 #include <stdint.h>

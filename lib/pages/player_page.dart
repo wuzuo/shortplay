@@ -14,6 +14,7 @@ import '../models/playback_record.dart';
 import '../models/plaza.dart';
 import '../models/workflow_step.dart';
 import '../models/twixive.dart';
+import '../services/playback_preferences.dart';
 import '../services/api_client.dart';
 import '../services/app_route_observer.dart';
 import '../services/app_services_scope.dart';
@@ -191,7 +192,8 @@ class _PlayerPageState extends State<PlayerPage>
   int? _sleepTimerMinutes;
   bool _isSpeedUp = false;
   int _activePointers = 0;
-  double _playbackSpeed = 1.0;
+  // 沿用上次选的倍速（持久化在 PlaybackPreferences）
+  double _playbackSpeed = PlaybackPreferences.playbackSpeed.value;
   double? _seekingPositionMs;
   bool _resumeAfterSeek = false;
   bool _landscapeFill = false;

@@ -105,6 +105,8 @@ class _ShortPlayAppState extends State<ShortPlayApp>
     // 登录状态变化（含启动时恢复登录）后刷新未读消息
     _account.addListener(_onAccountChanged);
     unawaited(_plaza.refreshUnread());
+    // 前台定时查未读消息（退到后台停止）
+    _plaza.startPolling();
   }
 
   int? _lastUserId;
@@ -123,6 +125,7 @@ class _ShortPlayAppState extends State<ShortPlayApp>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _plaza.stopPolling();
     DeviceProfile.revision.removeListener(_onDeviceProfileChanged);
     _account.removeListener(_onAccountChanged);
     if (widget.appUpdateService == null) _updates.dispose();
@@ -138,7 +141,15 @@ class _ShortPlayAppState extends State<ShortPlayApp>
         state == AppLifecycleState.paused) {
       unawaited(_cloudSync.syncNow());
     }
-    if (state == AppLifecycleState.resumed) unawaited(_plaza.refreshUnread());
+    if (state == AppLifecycleState.resumed) {
+      _plaza.startPolling();
+      unawaited(_plaza.refreshUnread());
+    }
+    // 退到后台就不再定时查未读，回到前台再开始
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _plaza.stopPolling();
+    }
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
       // 生命周期回调无法 await，捕获保存错误以免成为未处理的 Future。

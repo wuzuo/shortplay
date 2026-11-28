@@ -70,7 +70,9 @@ class AccountService extends ChangeNotifier {
       _dio.options.baseUrl = baseUrl ?? ApiConfig.userBaseUrl;
     }
     _dio.interceptors.insert(
-        0, SignInterceptor(targetHost: Uri.parse(_dio.options.baseUrl).host));
+        0,
+        SignInterceptor(
+            targetHost: Uri.parse(_dio.options.baseUrl).host, retryDio: _dio));
   }
 
   static const String _tokenKey = 'account_token_v1';

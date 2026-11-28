@@ -316,7 +316,15 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                 counterText: '',
                 filled: true,
                 fillColor: AppColors.of(context).raised,
-                prefixIcon: const AppIcon('search', size: 19),
+                // 输入框给前缀图标的最小区域是 48×48，SVG 会被撑满，
+                // 所以居中包一层，并把区域收窄，图标保持 17
+                prefixIcon: const Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: AppIcon('search', size: 17),
+                ),
+                prefixIconConstraints:
+                    const BoxConstraints(minWidth: 40, minHeight: 36),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(

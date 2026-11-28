@@ -16,7 +16,7 @@ Pod::Spec.new do |s|
     'OTHER_LDFLAGS' => '-ObjC -all_load'
   }
   s.ios.user_target_xcconfig = {
-    'OTHER_LDFLAGS' => '-ObjC -all_load -Wl,-exported_symbol,_weeou_sign',
+    'OTHER_LDFLAGS' => '-ObjC -all_load -Wl,-exported_symbol,_weeou_sign -Wl,-exported_symbol,_weeou_sign2',
     'STRIP_INSTALLED_PRODUCT' => 'NO'
   }
   # macOS 不限制导出符号：Xcode 的 Debug 构建把 app 主体放进

@@ -9,6 +9,10 @@ class ApiConfig {
     'SHORTPLAY_USER_API_BASE_URL',
     defaultValue: 'https://user.weeou.com',
   );
+
+  /// 签名 v2：设备注册，换设备 ID 和设备密钥（在 api 上）
+  static const String deviceKey = '/device/key';
+
   static const String userRegister = '/user/register';
   static const String userLogin = '/user/login';
   static const String userLogout = '/user/logout';

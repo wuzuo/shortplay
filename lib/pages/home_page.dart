@@ -258,10 +258,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _selectPage(int index) {
+    final reselected = index == _currentIndex;
     setState(() => _currentIndex = index);
     // 切换到播放记录 tab 时刷新，显示最新的播放记录
     if (index == 1) _playHistoryKey.currentState?.refresh();
-    if (index == 2) _plazaKey.currentState?.onShown();
+    // 每次点广场都刷新；已经在广场再点一次会先回到顶部
+    if (index == 2) _plazaKey.currentState?.onShown(reselected: reselected);
   }
 
   Widget _buildTvNavigation() {
