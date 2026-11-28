@@ -129,7 +129,7 @@ class _HgMoreSheetState extends State<_HgMoreSheet> {
                       height: 26,
                       decoration: const BoxDecoration(
                           color: Color(0x14FFFFFF), shape: BoxShape.circle),
-                      child: const Icon(Icons.close_rounded,
+                      child: const AppIcon('close',
                           size: 15, color: Color(0xFF9A9AA0)),
                     ),
                   ),
@@ -142,7 +142,7 @@ class _HgMoreSheetState extends State<_HgMoreSheet> {
         // 开关 / 入口：图标 + 名称 + 右侧控件，不加底色
         if (widget.showDramaFeatures)
           _PanelRow(
-            icon: Icons.subtitles_outlined,
+            icon: 'danmaku',
             title: '弹幕',
             onTap: widget.onToggleDanmaku == null ? null : _toggleDanmaku,
             trailing: _PanelSwitch(on: _danmaku),
@@ -150,7 +150,7 @@ class _HgMoreSheetState extends State<_HgMoreSheet> {
           ),
         if (widget.showDramaFeatures)
           _PanelRow(
-            icon: Icons.file_download_outlined,
+            icon: 'download',
             title: '离线缓存',
             onTap: widget.canDownload
                 ? () => widget.onSelected(PlayerMenuAction.download)
@@ -164,7 +164,7 @@ class _HgMoreSheetState extends State<_HgMoreSheet> {
           ),
         if (widget.showEpisodes)
           _PanelRow(
-            icon: Icons.format_list_bulleted_rounded,
+            icon: 'list',
             title: '选集',
             onTap: () => widget.onSelected(PlayerMenuAction.episodes),
             chevron: true,
@@ -271,7 +271,7 @@ class _PanelRow extends StatelessWidget {
     this.chevron = false,
     this.semanticsValue,
   });
-  final IconData icon;
+  final String icon;
   final String title;
   final VoidCallback? onTap;
   final String? value;
@@ -296,7 +296,7 @@ class _PanelRow extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 50),
             child: Row(children: [
-              Icon(icon, size: 20, color: _pnText),
+              AppIcon(icon, size: 20, color: _pnText),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(title,
@@ -308,7 +308,7 @@ class _PanelRow extends StatelessWidget {
               if (chevron)
                 const Padding(
                   padding: EdgeInsets.only(left: 2),
-                  child: Icon(Icons.chevron_right_rounded,
+                  child: AppIcon('chevron_right',
                       size: 18, color: Color(0xFF6E6E75)),
                 ),
               if (trailing != null) trailing!,

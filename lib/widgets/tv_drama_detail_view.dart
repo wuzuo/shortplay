@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
 
 import '../models/drama.dart';
 import 'tv_tap.dart';
@@ -47,8 +48,7 @@ class TvDramaDetailView extends StatelessWidget {
                   child: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     child: Row(children: [
-                      Icon(Icons.arrow_back_rounded,
-                          size: 18, color: Color(0xFF424957)),
+                      AppIcon('back', size: 18, color: Color(0xFF424957)),
                       SizedBox(width: 7),
                       Text('返回',
                           style: TextStyle(
@@ -150,15 +150,14 @@ class TvDramaDetailView extends StatelessWidget {
           Wrap(spacing: 8, runSpacing: 6, children: [
             if (drama.score?.isNotEmpty ?? false)
               _badge(drama.score!,
-                  icon: Icons.star_rounded,
+                  icon: 'star',
                   color: const Color(0xFFB77A26),
                   background: const Color(0xFFFFF0DC)),
             if (drama.pureCategoryTags?.isNotEmpty ?? false)
               _badge(drama.pureCategoryTags!),
             if (drama.status.isNotEmpty) _badge(drama.status),
             if (drama.recText?.isNotEmpty ?? false)
-              _badge(drama.recText!,
-                  icon: Icons.local_fire_department_outlined),
+              _badge(drama.recText!, icon: 'fire'),
           ]),
           if (drama.intro.isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -169,23 +168,19 @@ class TvDramaDetailView extends StatelessWidget {
       )),
       const SizedBox(height: 12),
       Row(children: [
-        _action(
-            label: '立即播放',
-            icon: Icons.play_arrow_rounded,
-            primary: true,
-            onTap: onPlay),
+        _action(label: '立即播放', icon: 'play', primary: true, onTap: onPlay),
         if (onFavorite != null) ...[
           const SizedBox(width: 12),
           _action(
               label: isFavorite ? '已收藏' : '收藏',
-              icon: isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+              icon: isFavorite ? 'star' : 'star_outline',
               onTap: onFavorite),
         ],
         if (onDownload != null) ...[
           const SizedBox(width: 12),
           _action(
               label: addingDownloads ? '正在添加…' : '缓存全集',
-              icon: Icons.download_rounded,
+              icon: 'download',
               onTap: addingDownloads ? null : onDownload),
         ],
       ]),
@@ -194,7 +189,7 @@ class TvDramaDetailView extends StatelessWidget {
 
   Widget _action(
       {required String label,
-      required IconData icon,
+      required String icon,
       required VoidCallback? onTap,
       bool primary = false}) {
     return TvTap(
@@ -213,7 +208,7 @@ class TvDramaDetailView extends StatelessWidget {
                   primary ? const Color(0xFFFF2442) : const Color(0xFFE1E5EC)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon,
+          AppIcon(icon,
               size: 21,
               color: primary ? Colors.white : const Color(0xFF424957)),
           const SizedBox(width: 7),
@@ -228,7 +223,7 @@ class TvDramaDetailView extends StatelessWidget {
   }
 
   Widget _badge(String label,
-      {IconData? icon,
+      {String? icon,
       Color color = const Color(0xFF747B88),
       Color background = const Color(0xFFE9ECF2)}) {
     return Container(
@@ -237,7 +232,7 @@ class TvDramaDetailView extends StatelessWidget {
           color: background, borderRadius: BorderRadius.circular(7)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[
-          Icon(icon, size: 13, color: color),
+          AppIcon(icon, size: 13, color: color),
           const SizedBox(width: 3)
         ],
         Text(label,

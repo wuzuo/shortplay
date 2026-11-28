@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../app_icon.dart';
 
 import '../../models/drama_season.dart';
 import '../../models/episode.dart';
@@ -245,12 +246,8 @@ class _HgEpisodePanelState extends State<HgEpisodePanel> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(_introExpanded ? '收起' : '展开',
                   style: const TextStyle(color: _kGray70, fontSize: 13)),
-              Icon(
-                  _introExpanded
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
-                  size: 16,
-                  color: _kGray70),
+              AppIcon(_introExpanded ? 'chevron_up' : 'chevron_down',
+                  size: 16, color: _kGray70),
             ]),
           ),
         );
@@ -322,8 +319,7 @@ class _HgEpisodePanelState extends State<HgEpisodePanel> {
                     ),
                   ),
                   const SizedBox(width: 2),
-                  const Icon(Icons.chevron_right_rounded,
-                      color: _kGray40, size: 18),
+                  const AppIcon('chevron_right', color: _kGray40, size: 18),
                 ]),
                 const SizedBox(height: 6),
                 Text(
@@ -394,10 +390,8 @@ class _HgEpisodePanelState extends State<HgEpisodePanel> {
                 unawaited(_loadTitles());
               }
             },
-            icon: Icon(
-                _titleMode ? Icons.grid_view_rounded : Icons.notes_rounded,
-                color: _kGray70,
-                size: 18),
+            icon: AppIcon(_titleMode ? 'grid' : 'list',
+                color: _kGray70, size: 18),
           ),
         if (widget.loadSeasons != null)
           TextButton(
@@ -413,11 +407,7 @@ class _HgEpisodePanelState extends State<HgEpisodePanel> {
                       : (_seasons == null ? '选季' : '共${_seasons!.length}季'),
                   style: const TextStyle(fontSize: 14)),
               const SizedBox(width: 2),
-              Icon(
-                  _seasonMode
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.keyboard_arrow_down_rounded,
-                  size: 18),
+              AppIcon(_seasonMode ? 'chevron_up' : 'chevron_down', size: 18),
             ]),
           ),
       ]),
@@ -537,12 +527,8 @@ class _HgEpisodePanelState extends State<HgEpisodePanel> {
                               const TextStyle(color: _kGray40, fontSize: 12)),
                     ])),
                 const SizedBox(width: 8),
-                Icon(
-                    current
-                        ? Icons.equalizer_rounded
-                        : Icons.play_arrow_rounded,
-                    color: current ? kHgBrand : _kGray70,
-                    size: 20),
+                AppIcon(current ? 'bars' : 'play',
+                    color: current ? kHgBrand : _kGray70, size: 20),
               ]),
             ),
           ),
@@ -594,8 +580,7 @@ class _HgEpisodePanelState extends State<HgEpisodePanel> {
                 const Positioned(
                   right: 3,
                   top: 3,
-                  child:
-                      Icon(Icons.equalizer_rounded, color: kHgBrand, size: 12),
+                  child: AppIcon('bars', color: kHgBrand, size: 12),
                 ),
             ]),
           ),
@@ -662,7 +647,7 @@ class _HgEpisodePanelState extends State<HgEpisodePanel> {
             ),
             child: Row(children: [
               if (selected) ...[
-                const Icon(Icons.equalizer_rounded, color: kHgBrand, size: 14),
+                const AppIcon('bars', color: kHgBrand, size: 14),
                 const SizedBox(width: 6),
               ],
               Text('第${ep.index}集',

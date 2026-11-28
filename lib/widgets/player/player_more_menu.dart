@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../services/device_profile.dart';
+import '../app_icon.dart';
 import '../tv_side_panel.dart';
 import '../tv_tap.dart';
 import 'tv_player_settings_panel.dart';

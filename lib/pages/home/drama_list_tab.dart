@@ -5,6 +5,7 @@ import '../../models/drama.dart';
 import '../../services/api_client.dart';
 import '../../services/device_profile.dart';
 import '../../services/download_service.dart';
+import '../../theme/app_colors.dart';
 import '../../widgets/tv_tap.dart';
 import 'home_drama_card.dart';
 import 'rank_list_item.dart';
@@ -186,6 +187,7 @@ class DramaListTabState extends State<DramaListTab>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final c = AppColors.of(context);
 
     return Column(
       children: [
@@ -193,7 +195,7 @@ class DramaListTabState extends State<DramaListTab>
           Container(
             height: 34,
             margin: const EdgeInsets.only(top: 4, bottom: 4),
-            color: DeviceProfile.isTv ? Colors.transparent : Colors.white,
+            color: DeviceProfile.isTv ? Colors.transparent : c.surface,
             child: ListView.separated(
               padding: EdgeInsets.symmetric(
                   horizontal: DeviceProfile.isTv ? 32 : 16),
@@ -214,9 +216,8 @@ class DramaListTabState extends State<DramaListTab>
                         vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: isSelected
-                            ? const Color(0xFF333333)
-                            : const Color(0xFFF5F5F7),
+                        // 选中态：深色底反色字，深色模式下自动变成浅底深字
+                        color: isSelected ? c.text : c.raised,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -225,9 +226,7 @@ class DramaListTabState extends State<DramaListTab>
                           fontSize: 12,
                           fontWeight:
                               isSelected ? FontWeight.w600 : FontWeight.w500,
-                          color: isSelected
-                              ? Colors.white
-                              : const Color(0xFF666666),
+                          color: isSelected ? c.surface : c.secondary,
                         ),
                       ),
                     ),
@@ -319,6 +318,7 @@ class DramaListTabState extends State<DramaListTab>
   }
 
   Widget _buildFooter() {
+    final c = AppColors.of(context);
     if (_dramas.isEmpty) return const SizedBox.shrink();
 
     if (_isLoading) {
@@ -334,7 +334,7 @@ class DramaListTabState extends State<DramaListTab>
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           children: [
-            Text(_loadError!, style: const TextStyle(color: Color(0xFF999999))),
+            Text(_loadError!, style: TextStyle(color: c.secondary)),
             const SizedBox(height: 8),
             TvTap(
               borderRadius: 12,
@@ -353,9 +353,9 @@ class DramaListTabState extends State<DramaListTab>
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 24),
         alignment: Alignment.center,
-        child: const Text(
+        child: Text(
           '没有更多了',
-          style: TextStyle(color: Color(0xFF999999), fontSize: 12),
+          style: TextStyle(color: c.secondary, fontSize: 12),
         ),
       );
     }

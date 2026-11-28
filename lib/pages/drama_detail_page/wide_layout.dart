@@ -11,66 +11,67 @@ extension _DetailWideLayout on _DramaDetailPageState {
             .map((tag) => tag.trim()),
       if (drama.status.isNotEmpty) drama.status,
     };
+    final c = AppColors.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(drama.name,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF252A36),
+              color: c.text,
               height: 1.35,
               letterSpacing: -.4)),
       if (drama.subTitle?.isNotEmpty ?? false) ...[
         const SizedBox(height: 6),
         Text(drama.subTitle!,
-            style: const TextStyle(
-                fontSize: 12, height: 1.5, color: Color(0xFF969CAB))),
+            style: TextStyle(fontSize: 12, height: 1.5, color: c.secondary)),
       ],
       if (tags.isNotEmpty || (drama.score?.isNotEmpty ?? false)) ...[
         const SizedBox(height: 12),
         Wrap(spacing: 6, runSpacing: 6, children: [
           if (drama.score?.isNotEmpty ?? false)
-            _metadataBadge(drama.score!, icon: Icons.star_rounded, score: true),
+            _metadataBadge(drama.score!, icon: 'star', score: true),
           ...tags.take(4).map((tag) => _metadataBadge(tag)),
         ]),
       ],
       if (drama.recText?.isNotEmpty ?? false) ...[
         const SizedBox(height: 10),
         Row(children: [
-          const Icon(Icons.local_fire_department_rounded,
-              size: 14, color: Color(0xFFEF7786)),
+          const AppIcon('fire', size: 14, color: Color(0xFFEF7786)),
           const SizedBox(width: 4),
           Expanded(
               child: Text(drama.recText!,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style:
-                      const TextStyle(fontSize: 11, color: Color(0xFF969CAB)))),
+                  style: TextStyle(fontSize: 11, color: c.secondary))),
         ]),
       ],
     ]);
   }
 
-  Widget _metadataBadge(String label, {IconData? icon, bool score = false}) =>
-      Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-              color: score ? const Color(0xFFFFF4E5) : const Color(0xFFF5F6FA),
-              borderRadius: BorderRadius.circular(6)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (icon != null) ...[
-              Icon(icon, size: 13, color: const Color(0xFFCE8B35)),
-              const SizedBox(width: 3),
-            ],
-            Text(label,
-                style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: score ? FontWeight.w600 : FontWeight.w400,
-                    color: score
-                        ? const Color(0xFFB97B2B)
-                        : const Color(0xFF858B9A))),
-          ]));
+  Widget _metadataBadge(String label, {String? icon, bool score = false}) {
+    final c = AppColors.of(context);
+    return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+            color: score
+                ? (c.isDark ? const Color(0xFF33291A) : const Color(0xFFFFF4E5))
+                : c.raised,
+            borderRadius: BorderRadius.circular(6)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[
+            AppIcon(icon, size: 13, color: const Color(0xFFCE8B35)),
+            const SizedBox(width: 3),
+          ],
+          Text(label,
+              style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: score ? FontWeight.w600 : FontWeight.w400,
+                  color: score ? const Color(0xFFB97B2B) : c.secondary)),
+        ]));
+  }
 
   Widget _buildActionButtons(BuildContext context) {
+    final c = AppColors.of(context);
     return Row(
       children: [
         Expanded(
@@ -102,8 +103,8 @@ extension _DetailWideLayout on _DramaDetailPageState {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(
-                      Icons.play_arrow_rounded,
+                    const AppIcon(
+                      'play',
                       color: Colors.white,
                       size: 24,
                     ),
@@ -129,8 +130,8 @@ extension _DetailWideLayout on _DramaDetailPageState {
             height: 50,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
-              color: Colors.white,
-              border: Border.all(color: const Color(0xFFE8EAF0)),
+              color: c.surface,
+              border: Border.all(color: c.stroke),
             ),
             child: Material(
               color: Colors.transparent,
@@ -140,8 +141,8 @@ extension _DetailWideLayout on _DramaDetailPageState {
                 borderRadius: 12,
                 child: _addingDownloads
                     ? const Center(child: CupertinoActivityIndicator())
-                    : const Icon(
-                        Icons.download_outlined,
+                    : const AppIcon(
+                        'download',
                         color: Color(0xFFFF2E55),
                         size: 26,
                       ),
@@ -187,7 +188,7 @@ extension _DetailWideLayout on _DramaDetailPageState {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.of(context).surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(48, 32, 48, 24),
@@ -250,6 +251,7 @@ extension _DetailWideLayout on _DramaDetailPageState {
     final seasonDescription = currentSeason == null
         ? drama.subTitle ?? ''
         : '${_seasons!.seasons.length}季${currentSeason.episodeCount > 0 ? ' · 本季${currentSeason.episodeCount}集' : ''}';
+    final c = AppColors.of(context);
     final episodeBody = FutureBuilder<TheaterEpisodesResult>(
       key: ValueKey(drama.id),
       future: _prefetchedEpisodes,
@@ -284,11 +286,9 @@ extension _DetailWideLayout on _DramaDetailPageState {
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Row(children: [
-            const Text('选集',
+            Text('选集',
                 style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF252A36))),
+                    fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
             const SizedBox(width: 12),
             if (seasonDescription.isNotEmpty)
               Expanded(
@@ -296,8 +296,7 @@ extension _DetailWideLayout on _DramaDetailPageState {
                       textAlign: TextAlign.right,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 11, color: Color(0xFF969CAB)))),
+                      style: TextStyle(fontSize: 11, color: c.secondary))),
           ]),
         ),
         if (seasonSelector != null) ...[
@@ -310,17 +309,18 @@ extension _DetailWideLayout on _DramaDetailPageState {
   }
 
   Widget _buildGradientBg() {
+    final c = AppColors.of(context);
     return Container(
-      decoration: const BoxDecoration(color: Color(0xFFE5E5EA)),
+      decoration: BoxDecoration(color: c.placeholder),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.movie_filter_rounded, size: 48, color: Colors.grey[400]),
+            AppIcon('film', size: 48, color: c.muted),
             const SizedBox(height: 8),
             Text(
               '暂无封面',
-              style: TextStyle(color: Colors.grey[500], fontSize: 12),
+              style: TextStyle(color: c.secondary, fontSize: 12),
             ),
           ],
         ),

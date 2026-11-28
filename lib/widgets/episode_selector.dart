@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
 
 import '../models/episode.dart';
 import '../services/device_profile.dart';
+import '../theme/app_colors.dart';
 import 'tv_tap.dart';
 
 class EpisodeSelector extends StatefulWidget {
@@ -103,8 +105,15 @@ class _EpisodeSelectorState extends State<EpisodeSelector> {
     );
   }
 
+  /// 详情页（softStyle）跟随深浅色主题；播放器面板和电视保持原来的固定配色。
+  AppColors? _themeColors(BuildContext context) =>
+      widget.softStyle && !widget.dark && !DeviceProfile.isTv
+          ? AppColors.of(context)
+          : null;
+
   @override
   Widget build(BuildContext context) {
+    final themed = _themeColors(context);
     final tvLight = DeviceProfile.isTv && !widget.dark;
     final lightStyle = !widget.dark && (DeviceProfile.isTv || widget.softStyle);
     final totalEpisodes = widget.episodes.length;
@@ -145,7 +154,7 @@ class _EpisodeSelectorState extends State<EpisodeSelector> {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? (lightStyle
-                              ? const Color(0xFFFFF1F0)
+                              ? themed?.accentSoft ?? const Color(0xFFFFF1F0)
                               : widget.dark
                                   ? Colors.white
                                   : const Color(0xFF171717))
@@ -185,7 +194,8 @@ class _EpisodeSelectorState extends State<EpisodeSelector> {
                                           : Colors.white)
                                   : (widget.dark
                                       ? Colors.white60
-                                      : const Color(0xFF757575)),
+                                      : themed?.secondary ??
+                                          const Color(0xFF757575)),
                               fontWeight: isSelected
                                   ? FontWeight.w600
                                   : FontWeight.w500,
@@ -234,6 +244,7 @@ class _EpisodeSelectorState extends State<EpisodeSelector> {
               ),
         itemCount: currentEpisodes.length,
         itemBuilder: (context, index) {
+          final themed = _themeColors(context);
           final episode = currentEpisodes[index];
           final globalIndex = start + index;
           final multiSelect = widget.selectedIndexes != null;
@@ -270,7 +281,7 @@ class _EpisodeSelectorState extends State<EpisodeSelector> {
                     ? null
                     : (widget.dark
                         ? Colors.white.withAlpha(22)
-                        : const Color(0xFFF3F4F6)), // 浅灰背景
+                        : themed?.raised ?? const Color(0xFFF3F4F6)), // 浅灰背景
                 borderRadius: BorderRadius.circular(8),
                 boxShadow: isActive && !lightStyle
                     ? [
@@ -311,7 +322,7 @@ class _EpisodeSelectorState extends State<EpisodeSelector> {
                               ? const Color(0xFFFAFAFA)
                               : (widget.dark
                                   ? Colors.white70
-                                  : const Color(0xFF4B5563)),
+                                  : themed?.body ?? const Color(0xFF4B5563)),
                           fontWeight:
                               isActive ? FontWeight.w700 : FontWeight.w600,
                           fontSize: 15,
@@ -322,14 +333,16 @@ class _EpisodeSelectorState extends State<EpisodeSelector> {
                         Positioned(
                           bottom: 1,
                           child: Text(disabledLabel,
-                              style: const TextStyle(
-                                  fontSize: 8, color: Color(0xFF999999))),
+                              style: TextStyle(
+                                  fontSize: 8,
+                                  color: themed?.secondary ??
+                                      const Color(0xFF999999))),
                         ),
                       if (multiSelect && isActive)
                         const Positioned(
                           right: 2,
                           top: 2,
-                          child: Icon(Icons.check_circle,
+                          child: AppIcon('check_circle',
                               size: 12, color: Color(0xFF4ADE80)),
                         ),
                       if (!multiSelect && isActive)

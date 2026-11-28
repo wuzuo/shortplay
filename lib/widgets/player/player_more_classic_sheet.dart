@@ -98,17 +98,16 @@ class _PlayerMoreSheetState extends State<_PlayerMoreSheet> {
                             fontWeight: FontWeight.w800))),
                 IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded,
-                        color: Color(0xFF424242))),
+                    icon: const AppIcon('close', color: Color(0xFF424242))),
               ]),
               if (widget.showEpisodes)
                 _ActionRow(
-                    icon: CupertinoIcons.square_grid_2x2,
+                    icon: 'grid',
                     title: '选集',
                     autofocus: true,
                     onTap: () => widget.onSelected(PlayerMenuAction.episodes)),
               _SettingRow(
-                  icon: CupertinoIcons.speedometer,
+                  icon: 'speed',
                   title: '倍速',
                   child: _ChoiceStrip<double>(
                       values: const [0.75, 1, 1.25, 1.5, 2, 3],
@@ -120,7 +119,7 @@ class _PlayerMoreSheetState extends State<_PlayerMoreSheet> {
                         widget.onSpeedChanged?.call(value);
                       })),
               _SettingRow(
-                  icon: CupertinoIcons.tv,
+                  icon: 'tv',
                   title: '清晰度',
                   child: loadingQualities
                       ? const Text('加载中…',
@@ -144,7 +143,7 @@ class _PlayerMoreSheetState extends State<_PlayerMoreSheet> {
                                     widget.onQualityChanged?.call(value);
                                   })),
               _SettingRow(
-                icon: CupertinoIcons.timer,
+                icon: 'timer',
                 title: '定时',
                 child: _ChoiceStrip<int?>(
                   values: const [15, 30, 60, 90, 120, null],
@@ -159,7 +158,7 @@ class _PlayerMoreSheetState extends State<_PlayerMoreSheet> {
                 ),
               ),
               _ActionRow(
-                  icon: CupertinoIcons.chat_bubble_text,
+                  icon: 'danmaku',
                   title: '弹幕',
                   // 整行可点（遥控器选中这一行按 OK 即可切换）
                   onTap: widget.onToggleDanmaku == null
@@ -178,7 +177,7 @@ class _PlayerMoreSheetState extends State<_PlayerMoreSheet> {
                                   widget.onToggleDanmaku!();
                                 }))),
               _ActionRow(
-                  icon: CupertinoIcons.arrow_down_to_line,
+                  icon: 'download',
                   title: widget.isOfflinePlayback ? '已下载本地' : '下载本地',
                   enabled: widget.canDownload,
                   onTap: widget.canDownload
@@ -205,7 +204,7 @@ class _Handle extends StatelessWidget {
 class _SettingRow extends StatelessWidget {
   const _SettingRow(
       {required this.icon, required this.title, required this.child});
-  final IconData icon;
+  final String icon;
   final String title;
   final Widget child;
   @override
@@ -291,7 +290,7 @@ class _ActionRow extends StatelessWidget {
       this.onTap,
       this.enabled = true,
       this.autofocus = false});
-  final IconData icon;
+  final String icon;
   final String title;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -318,7 +317,7 @@ class _ActionRow extends StatelessWidget {
             if (trailing != null)
               trailing!
             else
-              const Icon(Icons.chevron_right_rounded,
+              const AppIcon('chevron_right',
                   color: Color(0xFF9CA0A8), size: 20),
           ]),
         ),
@@ -327,14 +326,14 @@ class _ActionRow extends StatelessWidget {
 
 class _SettingsIcon extends StatelessWidget {
   const _SettingsIcon({required this.icon, this.enabled = true});
-  final IconData icon;
+  final String icon;
   final bool enabled;
   @override
   Widget build(BuildContext context) => SizedBox(
         width: 30,
         height: 30,
         child: Center(
-            child: Icon(icon,
+            child: AppIcon(icon,
                 size: 21,
                 color: enabled
                     ? const Color(0xFF424242)

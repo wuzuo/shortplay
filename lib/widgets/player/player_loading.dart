@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_icon.dart';
 
 import '../../models/workflow_step.dart';
 
@@ -109,8 +110,8 @@ class PlayerPlaceholder extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.error_outline_rounded,
+          const AppIcon(
+            'alert',
             color: Colors.white54,
             size: 48,
           ),
@@ -195,8 +196,8 @@ class SwipeBlockedHint extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 4),
-                      const Icon(
-                        Icons.keyboard_arrow_up_rounded,
+                      const AppIcon(
+                        'chevron_up',
                         color: Colors.white70,
                         size: 18,
                       ),

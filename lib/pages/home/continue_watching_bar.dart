@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/app_icon.dart';
 
 import '../../models/playback_record.dart';
 import '../../services/api_client.dart';
@@ -156,7 +157,7 @@ class _BarContent extends StatelessWidget {
                   onPressed: onClose,
                   tooltip: '关闭',
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(Icons.close_rounded,
+                  icon: const AppIcon('close',
                       size: 18, color: Color(0xB3FFFFFF)),
                 ),
                 ClipRRect(

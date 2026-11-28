@@ -128,9 +128,7 @@ class _HgLandscapeLayerState extends State<_HgLandscapeLayer> {
             ),
             child: Row(children: [
               _BareIconButton(
-                  icon: Icons.arrow_back_ios_new_rounded,
-                  size: 20,
-                  onTap: c.onToggleLandscapeFullScreen),
+                  icon: 'back', size: 20, onTap: c.onToggleLandscapeFullScreen),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
@@ -152,7 +150,7 @@ class _HgLandscapeLayerState extends State<_HgLandscapeLayer> {
               const _HgClock(),
               const SizedBox(width: 8),
               _BareIconButton(
-                  icon: Icons.more_horiz,
+                  icon: 'more',
                   size: 24,
                   onTap: () => c._openSettings(context, side: true)),
             ]),
@@ -177,8 +175,8 @@ class _HgLandscapeLayerState extends State<_HgLandscapeLayer> {
                   color: Colors.black.withValues(alpha: 0.35),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  _locked ? Icons.lock_rounded : Icons.lock_open_rounded,
+                child: AppIcon(
+                  _locked ? 'lock' : 'lock_open',
                   color: Colors.white,
                   size: 20,
                 ),
@@ -209,23 +207,17 @@ class _HgLandscapeLayerState extends State<_HgLandscapeLayer> {
                 ValueListenableBuilder<bool>(
                   valueListenable: c.playingNotifier,
                   builder: (context, playing, _) => _BareIconButton(
-                    icon: playing
-                        ? Icons.pause_rounded
-                        : Icons.play_arrow_rounded,
+                    icon: playing ? 'pause' : 'play',
                     size: 30,
                     onTap: c.onTogglePlay,
                   ),
                 ),
                 if (c.onNextEpisode != null)
                   _BareIconButton(
-                      icon: Icons.skip_next_rounded,
-                      size: 28,
-                      onTap: c.onNextEpisode),
+                      icon: 'skip_next', size: 28, onTap: c.onNextEpisode),
                 if (!c.isDirectVideo)
                   _BareIconButton(
-                    icon: c.danmakuEnabled
-                        ? Icons.subtitles_rounded
-                        : Icons.subtitles_off_outlined,
+                    icon: c.danmakuEnabled ? 'danmaku' : 'danmaku_off',
                     size: 24,
                     onTap: c.onToggleDanmaku,
                   ),

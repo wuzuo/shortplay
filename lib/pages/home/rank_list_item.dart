@@ -1,10 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/app_icon.dart';
 
 import '../../models/drama.dart';
 import '../../services/api_client.dart';
 import '../../services/device_profile.dart';
 import '../../services/download_service.dart';
+import '../../theme/app_colors.dart';
 import '../../widgets/tv_tap.dart';
 import '../drama_detail_page.dart';
 
@@ -25,6 +27,7 @@ class RankListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return TvTap(
       ink: true,
       borderRadius: 0,
@@ -45,7 +48,7 @@ class RankListItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
         width: double.infinity,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: c.surface,
           borderRadius: DeviceProfile.isTv ? BorderRadius.circular(12) : null,
         ),
         child: Row(
@@ -64,7 +67,7 @@ class RankListItem extends StatelessWidget {
                       imageUrl: drama.cover,
                       fit: BoxFit.cover,
                       errorWidget: (context, url, error) =>
-                          Container(color: Colors.grey[200]),
+                          Container(color: c.placeholder),
                     ),
                     Positioned(
                       top: 0,
@@ -112,10 +115,10 @@ class RankListItem extends StatelessWidget {
                             drama.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 17,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1D1D1F),
+                              color: c.text,
                             ),
                           ),
                         ),
@@ -123,8 +126,8 @@ class RankListItem extends StatelessWidget {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
-                              Icons.whatshot,
+                            const AppIcon(
+                              'fire',
                               size: 12,
                               color: Color(0xFFFF7D27),
                             ),
@@ -147,9 +150,9 @@ class RankListItem extends StatelessWidget {
                       drama.subTitle ?? '都市 · 80集',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF86868B),
+                        color: c.secondary,
                       ),
                     ),
 
@@ -158,9 +161,9 @@ class RankListItem extends StatelessWidget {
                       (drama.intro.isNotEmpty ? drama.intro : '暂无简介'),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF86868B),
+                        color: c.secondary,
                         height: 1.3,
                       ),
                     ),

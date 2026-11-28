@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../app_icon.dart';
 import 'package:flutter/services.dart';
 
 import 'player_more_menu.dart' show PlayerMenuAction;
@@ -97,7 +97,7 @@ class _TvPlayerSettingsPanelState extends State<TvPlayerSettingsPanel> {
           const SizedBox(height: 24),
           if (widget.showEpisodes)
             _TvTile(
-              icon: CupertinoIcons.square_grid_2x2,
+              icon: 'grid',
               title: '选集',
               autofocus: true,
               onTap: () => widget.onSelected(PlayerMenuAction.episodes),
@@ -155,7 +155,7 @@ class _TvPlayerSettingsPanelState extends State<TvPlayerSettingsPanel> {
             ),
           const SizedBox(height: 8),
           _TvTile(
-            icon: CupertinoIcons.arrow_down_to_line,
+            icon: 'download',
             title: widget.isOfflinePlayback ? '已下载到本地' : '下载到本地',
             onTap: widget.canDownload
                 ? () => widget.onSelected(PlayerMenuAction.download)
@@ -358,7 +358,7 @@ class _TvTile extends StatelessWidget {
     this.autofocus = false,
   });
 
-  final IconData icon;
+  final String icon;
   final String title;
   final VoidCallback? onTap;
   final bool autofocus;
@@ -384,7 +384,7 @@ class _TvTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon, color: fg, size: 22),
+              AppIcon(icon, color: fg, size: 22),
               const SizedBox(width: 14),
               Expanded(
                 child: Text(
@@ -396,8 +396,7 @@ class _TvTile extends StatelessWidget {
                   ),
                 ),
               ),
-              Icon(Icons.chevron_right_rounded,
-                  color: fg.withAlpha(150), size: 22),
+              AppIcon('chevron_right', color: fg.withAlpha(150), size: 22),
             ],
           ),
         );

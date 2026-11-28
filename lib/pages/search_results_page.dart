@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/app_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../models/drama.dart';
@@ -10,6 +12,7 @@ import '../models/search_source.dart';
 import '../services/api_client.dart';
 import '../services/device_profile.dart';
 import '../services/download_service.dart';
+import '../theme/app_colors.dart';
 import '../widgets/search_series_album_card.dart';
 import '../widgets/search_series_card.dart';
 import '../widgets/tv_tap.dart';
@@ -272,126 +275,123 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
       });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        backgroundColor: const Color(0xFFF5F5F7),
-        body: SafeArea(
-          child: FocusTraversalGroup(
-            child: CustomScrollView(
-              key: const ValueKey('search-results-scroll'),
-              controller: _scrollController,
-              slivers: [
-                SliverAppBar(
-                  backgroundColor: const Color(0xFFF5F5F7),
-                  surfaceTintColor: Colors.transparent,
-                  pinned: true,
-                  centerTitle: true,
-                  leading: Padding(
-                    padding: const EdgeInsets.all(6),
-                    child: TvTap(
-                      focusNode: _backFocus,
-                      onTap: () => Navigator.of(context).pop(),
-                      child: const Center(
-                          child:
-                              Icon(Icons.arrow_back_ios_new_rounded, size: 20)),
-                    ),
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return Scaffold(
+      backgroundColor: c.canvas,
+      body: SafeArea(
+        child: FocusTraversalGroup(
+          child: CustomScrollView(
+            key: const ValueKey('search-results-scroll'),
+            controller: _scrollController,
+            slivers: [
+              SliverAppBar(
+                backgroundColor: c.canvas,
+                surfaceTintColor: Colors.transparent,
+                pinned: true,
+                centerTitle: true,
+                leading: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: TvTap(
+                    focusNode: _backFocus,
+                    onTap: () => Navigator.of(context).pop(),
+                    child: const Center(child: AppIcon('back', size: 20)),
                   ),
-                  title: Text(widget.keyword,
-                      style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w600)),
                 ),
-                if (_scopes.isNotEmpty)
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _SearchScopeHeader(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                        child: Row(children: [
-                          for (final scope in _scopes)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 12),
-                              child: TvTap(
-                                key: ValueKey('search-scope-${scope.key}'),
-                                focusNode: _scopeNode(scope),
-                                autofocus: scope == _scopes.first,
-                                borderRadius: 18,
-                                focusScale: 1,
-                                onTap: () {
-                                  if (_scopeKey != scope.key || _hadError) {
-                                    unawaited(_fetch(scope: scope));
-                                  }
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 22, vertical: 9),
-                                  decoration: BoxDecoration(
-                                    color: _scopeKey == scope.key
-                                        ? const Color(0xFF1D1D1F)
-                                        : Colors.white,
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  child: Text(scope.title,
-                                      style: TextStyle(
-                                          color: _scopeKey == scope.key
-                                              ? Colors.white
-                                              : const Color(0xFF65656B),
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600)),
+                title: Text(widget.keyword,
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w600)),
+              ),
+              if (_scopes.isNotEmpty)
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _SearchScopeHeader(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 10),
+                      child: Row(children: [
+                        for (final scope in _scopes)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 12),
+                            child: TvTap(
+                              key: ValueKey('search-scope-${scope.key}'),
+                              focusNode: _scopeNode(scope),
+                              autofocus: scope == _scopes.first,
+                              borderRadius: 18,
+                              focusScale: 1,
+                              onTap: () {
+                                if (_scopeKey != scope.key || _hadError) {
+                                  unawaited(_fetch(scope: scope));
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 22, vertical: 9),
+                                decoration: BoxDecoration(
+                                  color: _scopeKey == scope.key
+                                      ? c.text
+                                      : c.surface,
+                                  borderRadius: BorderRadius.circular(18),
                                 ),
+                                child: Text(scope.title,
+                                    style: TextStyle(
+                                        color: _scopeKey == scope.key
+                                            ? c.surface
+                                            : c.secondary,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600)),
                               ),
                             ),
-                        ]),
-                      ),
+                          ),
+                      ]),
                     ),
                   ),
-                if (_loading)
-                  const SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(child: CircularProgressIndicator()))
-                else if (!_hasDisplayResults)
-                  if (_hasMore)
-                    const SliverToBoxAdapter(
-                        child: Padding(
-                            padding: EdgeInsets.all(48),
-                            child: Center(child: Text('当前页暂无可播放剧集，可继续加载'))))
-                  else
-                    SliverFillRemaining(hasScrollBody: false, child: _empty())
-                else
-                  ..._resultSlivers(),
-                if (!_loading && (_hasMore || _hasDisplayResults))
-                  SliverToBoxAdapter(
+                ),
+              if (_loading)
+                const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()))
+              else if (!_hasDisplayResults)
+                if (_hasMore)
+                  const SliverToBoxAdapter(
                       child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-                    child: Center(
-                        child: _loadingMore
-                            ? const CircularProgressIndicator(strokeWidth: 2)
-                            : _hasMore
-                                ? TvTap(
-                                    key: const ValueKey('search-load-more'),
-                                    onTap: _fetchMore,
-                                    child: Padding(
-                                        padding: const EdgeInsets.all(16),
-                                        child: Text(
-                                            _moreError ? '加载失败，点击重试' : '加载更多')),
-                                  )
-                                : const Text('已显示全部结果',
-                                    style: TextStyle(
-                                        color: Color(0xFF8B8B93),
-                                        fontSize: 12))),
-                  )),
-              ],
-            ),
+                          padding: EdgeInsets.all(48),
+                          child: Center(child: Text('当前页暂无可播放剧集，可继续加载'))))
+                else
+                  SliverFillRemaining(hasScrollBody: false, child: _empty())
+              else
+                ..._resultSlivers(),
+              if (!_loading && (_hasMore || _hasDisplayResults))
+                SliverToBoxAdapter(
+                    child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                  child: Center(
+                      child: _loadingMore
+                          ? const CircularProgressIndicator(strokeWidth: 2)
+                          : _hasMore
+                              ? TvTap(
+                                  key: const ValueKey('search-load-more'),
+                                  onTap: _fetchMore,
+                                  child: Padding(
+                                      padding: const EdgeInsets.all(16),
+                                      child: Text(
+                                          _moreError ? '加载失败，点击重试' : '加载更多')),
+                                )
+                              : Text('已显示全部结果',
+                                  style: TextStyle(
+                                      color: c.secondary, fontSize: 12))),
+                )),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 
   Widget _empty() => Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(_hadError ? Icons.wifi_off_rounded : Icons.search_off_rounded,
-            size: 54, color: Colors.grey[400]),
-        const SizedBox(height: 16),
-        Text(_hadError ? '搜索失败，请稍后重试' : '未找到相关内容'),
+        EmptyState(caption: _hadError ? '搜索失败，请稍后重试' : '未找到相关内容，换个关键词试试'),
         if (_hadError)
           Padding(
             padding: const EdgeInsets.only(top: 16),
@@ -545,24 +545,25 @@ class _SearchResultsPageState extends State<SearchResultsPage> {
                 child: Text(drama.recText!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 11, color: Color(0xFF96969D)))),
+                    style: TextStyle(
+                        fontSize: 11, color: AppColors.of(context).secondary))),
         ]),
       );
 
-  Widget _cover(Drama drama) => ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: ColoredBox(
-            color: const Color(0xFFE8E8ED),
-            child: drama.cover.isEmpty
-                ? const Center(
-                    child: Icon(Icons.movie_outlined, color: Color(0xFFB7B7BF)))
-                : Image.network(drama.cover,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const Center(
-                        child: Icon(Icons.movie_outlined,
-                            color: Color(0xFFB7B7BF))))),
-      );
+  Widget _cover(Drama drama) {
+    final c = AppColors.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: ColoredBox(
+          color: c.placeholder,
+          child: drama.cover.isEmpty
+              ? Center(child: AppIcon('film', color: c.muted))
+              : Image.network(drama.cover,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) =>
+                      Center(child: AppIcon('film', color: c.muted)))),
+    );
+  }
 }
 
 class _SearchScopeHeader extends SliverPersistentHeaderDelegate {
@@ -576,7 +577,7 @@ class _SearchScopeHeader extends SliverPersistentHeaderDelegate {
   Widget build(
           BuildContext context, double shrinkOffset, bool overlapsContent) =>
       SizedBox.expand(
-          child: ColoredBox(color: const Color(0xFFF5F5F7), child: child));
+          child: ColoredBox(color: AppColors.of(context).canvas, child: child));
   @override
   bool shouldRebuild(_SearchScopeHeader oldDelegate) =>
       oldDelegate.child != child;

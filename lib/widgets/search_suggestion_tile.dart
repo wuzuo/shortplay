@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../models/search_suggestion.dart';
 import '../services/device_profile.dart';
+import '../theme/app_colors.dart';
 import 'tv_tap.dart';
 
 class SearchSuggestionTile extends StatefulWidget {
@@ -72,13 +74,14 @@ class _SearchSuggestionTileState extends State<SearchSuggestionTile> {
     final tv = DeviceProfile.isTv;
     final rich = suggestion.isRich && suggestion.cover.isNotEmpty;
     final showPlay = suggestion.showPlayButton && onPlay != null;
+    final c = AppColors.of(context);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: tv ? 3 : 12, vertical: 4),
       child: Focus(
           canRequestFocus: false,
           onKeyEvent: _onKey,
           child: Material(
-            color: rich ? const Color(0xFFF7F8FA) : Colors.transparent,
+            color: rich ? c.raised : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
             // 富卡两侧操作保持同高，封面旁与播放按钮上下都能点击。
             child: IntrinsicHeight(
@@ -105,17 +108,15 @@ class _SearchSuggestionTileState extends State<SearchSuggestionTile> {
                                 width: tv ? 48 : 46,
                                 height: tv ? 64 : 62,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => const SizedBox(
+                                errorBuilder: (_, __, ___) => SizedBox(
                                   width: 46,
                                   height: 62,
-                                  child: Icon(Icons.movie_outlined,
-                                      color: Colors.grey),
+                                  child: AppIcon('film', color: c.muted),
                                 ),
                               ),
                             )
                           else
-                            const Icon(Icons.search_rounded,
-                                size: 20, color: Color(0xFF969CAA)),
+                            AppIcon('search', size: 20, color: c.secondary),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -129,7 +130,7 @@ class _SearchSuggestionTileState extends State<SearchSuggestionTile> {
                                   style: TextStyle(
                                     fontSize: tv ? 17 : 15,
                                     height: 1.4,
-                                    color: const Color(0xFF252A36),
+                                    color: c.text,
                                     fontWeight: rich
                                         ? FontWeight.w600
                                         : FontWeight.w400,
@@ -144,18 +145,18 @@ class _SearchSuggestionTileState extends State<SearchSuggestionTile> {
                                         : '短剧',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        fontSize: 12, color: Color(0xFF8C93A1)),
+                                    style: TextStyle(
+                                        fontSize: 12, color: c.secondary),
                                   ),
                                 ],
                               ],
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Icon(
-                            Icons.chevron_right_rounded,
+                          AppIcon(
+                            'chevron_right',
                             size: 22,
-                            color: const Color(0xFFB2B7C1),
+                            color: c.muted,
                           ),
                         ],
                       ),
@@ -171,7 +172,7 @@ class _SearchSuggestionTileState extends State<SearchSuggestionTile> {
                       child: const Padding(
                         padding: EdgeInsets.fromLTRB(12, 14, 24, 14),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(Icons.play_circle_outline, size: 22),
+                          AppIcon('play_circle', size: 22),
                           SizedBox(width: 6),
                           Text('播放'),
                         ]),

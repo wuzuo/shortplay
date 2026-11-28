@@ -11,10 +11,12 @@ import '../models/drama.dart';
 import '../models/drama_season.dart';
 import '../models/episode.dart';
 import '../models/playback_record.dart';
+import '../models/plaza.dart';
 import '../models/workflow_step.dart';
 import '../models/twixive.dart';
 import '../services/api_client.dart';
 import '../services/app_route_observer.dart';
+import '../services/app_services_scope.dart';
 import '../services/crypto_native_channel.dart';
 import '../services/device_profile.dart';
 import '../services/download_service.dart';
@@ -38,6 +40,8 @@ import '../widgets/player/player_page_overlays.dart';
 import '../widgets/player/player_video_surface.dart';
 import '../services/screen_awake_controller.dart';
 import 'player_preload_mixin.dart';
+import 'plaza/compose_post_page.dart';
+import 'plaza/plaza_widgets.dart' show ensurePlazaLogin;
 
 // 播放页按职责拆成多个 part 文件，共享 _PlayerPageState 的私有状态：
 part 'player_page/playback.dart'; // 拉目录、打开剧集、播放器订阅、自动下一集、历史
@@ -331,6 +335,26 @@ class _PlayerPageState extends State<PlayerPage>
     } finally {
       _savingLike = false;
     }
+  }
+
+  /// 推荐到广场：打开发帖页时播放页被盖住，会和进入其他页面一样暂停
+  Future<void> _recommendToPlaza() async {
+    if (!await ensurePlazaLogin(context) || !mounted) return;
+    final d = _drama;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ComposePostPage(
+        type: PlazaPostType.recommend,
+        drama: PlazaDrama(
+          id: d.id,
+          name: d.name,
+          cover: d.cover,
+          theater: d.isTheaterResource,
+          tags: d.tags.take(5).toList(),
+          score: d.score ?? '',
+          status: d.status,
+        ),
+      ),
+    ));
   }
 
   void _onSystemUiChanged() {

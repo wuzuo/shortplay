@@ -2,12 +2,16 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../widgets/app_dialog.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/app_icon.dart';
 
 import '../models/drama.dart';
 import '../services/api_client.dart';
 import '../services/device_profile.dart';
 import '../services/download_service.dart';
 import '../services/offline_playback_cache.dart';
+import '../theme/app_colors.dart';
 import '../widgets/app_notice.dart';
 import '../widgets/tv_tap.dart';
 import 'player_page.dart';
@@ -120,31 +124,32 @@ class _CachePageState extends State<CachePage> with WidgetsBindingObserver {
     }
   }
 
-  PreferredSizeWidget _appBar() => AppBar(
-        title: const Text(
+  PreferredSizeWidget _appBar(AppColors c) => AppBar(
+        title: Text(
           '缓存',
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w600,
-            color: _Hg.black,
+            color: c.text,
           ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
+        backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: _Hg.black,
+        foregroundColor: c.text,
       );
 
   @override
   Widget build(BuildContext context) {
     final ds = widget.downloadService;
+    final c = AppColors.of(context);
 
     // 等待加载完成
     if (!ds.loaded) {
       return Scaffold(
-        backgroundColor: Colors.white,
-        appBar: _appBar(),
+        backgroundColor: c.page,
+        appBar: _appBar(c),
         body: const Center(
             child: CircularProgressIndicator(color: _Hg.brand, strokeWidth: 2)),
       );
@@ -155,8 +160,8 @@ class _CachePageState extends State<CachePage> with WidgetsBindingObserver {
     final anyRunning = unfinished.any((g) => !ds.isGroupPaused(g.dramaId));
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: _appBar(),
+      backgroundColor: c.page,
+      appBar: _appBar(c),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -170,8 +175,7 @@ class _CachePageState extends State<CachePage> with WidgetsBindingObserver {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(children: [
-                  const Icon(Icons.error_outline_rounded,
-                      color: _Hg.red, size: 16),
+                  const AppIcon('alert', color: _Hg.red, size: 16),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(ds.lastError!,
@@ -195,23 +199,8 @@ class _CachePageState extends State<CachePage> with WidgetsBindingObserver {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: const BoxDecoration(
-                          color: _Hg.fill, shape: BoxShape.circle),
-                      child: const Icon(Icons.download_rounded,
-                          size: 30, color: _Hg.gray40),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text('暂无缓存',
-                        style: TextStyle(
-                            color: _Hg.gray70,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500)),
-                    const SizedBox(height: 6),
-                    const Text('在播放页右上角「…」或详情页找到下载入口',
-                        style: TextStyle(color: _Hg.gray40, fontSize: 13)),
+                    const EmptyState(
+                        caption: '暂无缓存', detail: '在播放页右上角「…」或详情页找到下载入口'),
                   ],
                 ),
               ),
@@ -223,7 +212,7 @@ class _CachePageState extends State<CachePage> with WidgetsBindingObserver {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
                 child: Row(children: [
                   Text('共${groups.length}个',
-                      style: const TextStyle(color: _Hg.gray40, fontSize: 12)),
+                      style: TextStyle(color: c.secondary, fontSize: 12)),
                   const Spacer(),
                   if (unfinished.isNotEmpty)
                     TvTap(
@@ -233,12 +222,11 @@ class _CachePageState extends State<CachePage> with WidgetsBindingObserver {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0x0A000000),
+                          color: c.raised,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Text(anyRunning ? '全部暂停' : '全部开始',
-                            style: const TextStyle(
-                                color: Color(0xBF000000), fontSize: 12)),
+                            style: TextStyle(color: c.body, fontSize: 12)),
                       ),
                     ),
                 ]),
@@ -266,44 +254,22 @@ class _CachePageState extends State<CachePage> with WidgetsBindingObserver {
   /// 弹确认框；确认后删除。返回是否已确认（左滑删除据此决定是否把这一行滑走）。
   Future<bool> _confirmDelete(
       BuildContext context, DramaDownloadGroup group) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: const Text('删除缓存',
-            style: TextStyle(
-                fontSize: 17, fontWeight: FontWeight.w600, color: _Hg.black)),
-        content: Text('确定删除《${group.dramaName}》的所有缓存？',
-            style: const TextStyle(fontSize: 14, color: _Hg.gray70)),
-        actions: [
-          TextButton(
-            autofocus: DeviceProfile.usesFocusUi,
-            onPressed: () => Navigator.pop(context, false),
-            style: TextButton.styleFrom(foregroundColor: _Hg.gray70),
-            child: const Text('取消'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: _Hg.red),
-            child: const Text('删除'),
-          ),
-        ],
-      ),
+    final ok = await showAppConfirm(
+      context,
+      title: '删除缓存',
+      message: '确定删除《${group.dramaName}》的所有缓存？',
+      confirmLabel: '删除',
+      destructive: true,
+      autofocusCancel: DeviceProfile.usesFocusUi,
     );
-    if (ok != true) return false;
+    if (!ok) return false;
     unawaited(_deleteGroup(group));
     return true;
   }
 }
 
-/// 红果浅色配色（skin_color_*_light）与品牌橙
+/// 红果品牌橙与红色（中性色改用 AppColors 跟随深浅色）
 class _Hg {
-  static const black = Color(0xFF000000);
-  static const gray70 = Color(0xB2000000);
-  static const gray40 = Color(0x66000000);
-  static const fill = Color(0x08000000);
   static const brand = Color(0xFFFA6725);
   static const brandBg = Color(0x1AFA6725);
   static const red = Color(0xFFF54A45);
@@ -338,6 +304,7 @@ class _GroupCardState extends State<_GroupCard> {
     final done = group.isAllCompleted;
     final progress =
         group.totalCount > 0 ? group.completedCount / group.totalCount : 0.0;
+    final c = AppColors.of(context);
 
     // 状态文字：下载中 xx% / 已暂停 / N集失败
     String statusText;
@@ -347,7 +314,7 @@ class _GroupCardState extends State<_GroupCard> {
       statusColor = _Hg.red;
     } else if (isPaused) {
       statusText = '已暂停 · ${(progress * 100).toInt()}%';
-      statusColor = _Hg.gray40;
+      statusColor = c.secondary;
     } else {
       statusText = '下载中 · ${(progress * 100).toInt()}%';
       statusColor = _Hg.brand;
@@ -395,9 +362,9 @@ class _GroupCardState extends State<_GroupCard> {
                               fit: BoxFit.cover,
                             )
                           : Container(
-                              color: _Hg.fill,
-                              child: const Icon(Icons.movie_outlined,
-                                  color: _Hg.gray40, size: 26),
+                              color: c.raised,
+                              child:
+                                  AppIcon('film', color: c.secondary, size: 26),
                             ),
                     ),
                   ),
@@ -410,10 +377,10 @@ class _GroupCardState extends State<_GroupCard> {
                           group.dramaName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
-                            color: _Hg.black,
+                            color: c.text,
                             height: 1.35,
                           ),
                         ),
@@ -422,8 +389,7 @@ class _GroupCardState extends State<_GroupCard> {
                           done
                               ? '已下载${group.completedCount}集'
                               : '共${group.totalCount}集 · 已下载${group.completedCount}集',
-                          style:
-                              const TextStyle(fontSize: 12, color: _Hg.gray40),
+                          style: TextStyle(fontSize: 12, color: c.secondary),
                         ),
                         if (!done) ...[
                           const SizedBox(height: 10),
@@ -432,8 +398,8 @@ class _GroupCardState extends State<_GroupCard> {
                             child: LinearProgressIndicator(
                               value: progress,
                               minHeight: 2,
-                              color: isPaused ? _Hg.gray40 : _Hg.brand,
-                              backgroundColor: const Color(0x0F000000),
+                              color: isPaused ? c.secondary : _Hg.brand,
+                              backgroundColor: c.stroke,
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -448,9 +414,7 @@ class _GroupCardState extends State<_GroupCard> {
                   if (!done)
                     _CacheAction(
                       label: isPaused ? '继续缓存' : '暂停缓存',
-                      icon: isPaused
-                          ? Icons.play_arrow_rounded
-                          : Icons.pause_rounded,
+                      icon: isPaused ? 'play' : 'pause',
                       onTap: () => isPaused
                           ? widget.downloadService.resumeGroup(group.dramaId)
                           : widget.downloadService.pauseGroup(group.dramaId),
@@ -458,15 +422,13 @@ class _GroupCardState extends State<_GroupCard> {
                   _CacheAction(
                     label: _expanded ? '收起集数' : '展开集数',
                     compact: true,
-                    icon: _expanded
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.keyboard_arrow_down_rounded,
+                    icon: _expanded ? 'chevron_up' : 'chevron_down',
                     onTap: () => setState(() => _expanded = !_expanded),
                   ),
                   if (DeviceProfile.usesFocusUi)
                     _CacheAction(
                       label: '删除缓存',
-                      icon: Icons.delete_outline_rounded,
+                      icon: 'trash',
                       onTap: () => widget.onDelete(),
                     ),
                 ],
@@ -505,13 +467,14 @@ class _CacheAction extends StatelessWidget {
       this.compact = false});
 
   final String label;
-  final IconData icon;
+  final String icon;
   final VoidCallback onTap;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final focusUi = DeviceProfile.usesFocusUi;
+    final c = AppColors.of(context);
     return Padding(
       padding: EdgeInsets.only(left: focusUi ? 8 : 4),
       child: Semantics(
@@ -535,10 +498,10 @@ class _CacheAction extends StatelessWidget {
                       ? 20
                       : 32,
               decoration: BoxDecoration(
-                  color: compact && !focusUi ? Colors.transparent : _Hg.fill,
+                  color: compact && !focusUi ? Colors.transparent : c.raised,
                   borderRadius: BorderRadius.circular(focusUi ? 12 : 16)),
-              child: Icon(icon,
-                  size: focusUi || compact ? 20 : 18, color: _Hg.gray70),
+              child: AppIcon(icon,
+                  size: focusUi || compact ? 20 : 18, color: c.icon),
             ),
           ),
         ),
@@ -565,12 +528,13 @@ class _EpisodeChip extends StatelessWidget {
     final isPaused = status == DownloadStatus.paused;
     final isPending = status == DownloadStatus.pending;
     final isFailed = status == DownloadStatus.failed;
+    final c = AppColors.of(context);
 
     Color bgColor;
     Color textColor;
     if (isCompleted) {
-      bgColor = _Hg.fill;
-      textColor = _Hg.black;
+      bgColor = c.raised;
+      textColor = c.text;
     } else if (isDownloading) {
       bgColor = _Hg.brandBg;
       textColor = _Hg.brand;
@@ -578,8 +542,8 @@ class _EpisodeChip extends StatelessWidget {
       bgColor = const Color(0x0FF54A45);
       textColor = _Hg.red;
     } else {
-      bgColor = _Hg.fill;
-      textColor = _Hg.gray40;
+      bgColor = c.raised;
+      textColor = c.secondary;
     }
 
     return GestureDetector(
@@ -652,25 +616,22 @@ class _EpisodeChip extends StatelessWidget {
                         ),
                       ),
                       if (isPaused)
-                        const Positioned(
+                        Positioned(
                           right: 3,
                           top: 3,
-                          child: Icon(Icons.pause_rounded,
-                              size: 10, color: _Hg.gray40),
+                          child: AppIcon('pause', size: 10, color: c.secondary),
                         ),
                       if (isFailed)
                         const Positioned(
                           right: 3,
                           top: 3,
-                          child: Icon(Icons.error_outline_rounded,
-                              size: 10, color: _Hg.red),
+                          child: AppIcon('alert', size: 10, color: _Hg.red),
                         ),
                       if (isPending)
-                        const Positioned(
+                        Positioned(
                           right: 3,
                           top: 3,
-                          child: Icon(Icons.schedule_rounded,
-                              size: 10, color: _Hg.gray40),
+                          child: AppIcon('clock', size: 10, color: c.secondary),
                         ),
                     ],
                   ),

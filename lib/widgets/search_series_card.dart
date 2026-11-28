@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../models/drama.dart';
@@ -17,6 +18,7 @@ class _SeriesPalette {
   _SeriesPalette(BuildContext context)
       : dark = Theme.of(context).brightness == Brightness.dark;
 
+  // 本来就分深浅两套（红果原配色），深色模式直接生效
   final bool dark;
   Color get background => dark ? const Color(0xFF1C1C1C) : Colors.white;
   Color get title => dark ? Colors.white : const Color(0xFF1B1B1B);
@@ -376,8 +378,8 @@ class _SeriesCover extends StatelessWidget {
     final placeholder = ColoredBox(
       color: palette.placeholder,
       child: Center(
-          child: Icon(Icons.movie_outlined,
-              size: _seriesSize(24), color: palette.subtitle)),
+          child:
+              AppIcon('film', size: _seriesSize(24), color: palette.subtitle)),
     );
     return Column(
         mainAxisSize: MainAxisSize.min,

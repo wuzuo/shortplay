@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../widgets/app_icon.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,6 +11,7 @@ import '../models/search_source.dart';
 import '../services/api_client.dart';
 import '../services/device_profile.dart';
 import '../services/download_service.dart';
+import '../theme/app_colors.dart';
 import '../widgets/search_suggestion_tile.dart';
 import '../widgets/tv_search_keyboard.dart';
 import '../widgets/tv_tap.dart';
@@ -294,12 +296,12 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
   Widget build(BuildContext context) => DeviceProfile.isTv
       ? _buildTv(context)
       : Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.of(context).page,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.of(context).surface,
             surfaceTintColor: Colors.transparent,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+              icon: const AppIcon('back', size: 20),
               onPressed: () => Navigator.pop(context),
             ),
             title: TextField(
@@ -313,14 +315,14 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                 hintText: '搜索短剧、作者…',
                 counterText: '',
                 filled: true,
-                fillColor: const Color(0xFFF5F5F7),
-                prefixIcon: const Icon(Icons.search, size: 19),
+                fillColor: AppColors.of(context).raised,
+                prefixIcon: const AppIcon('search', size: 19),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
                         tooltip: '清除',
                         onPressed: _clearSearchText,
-                        icon: const Icon(Icons.close_rounded, size: 18),
+                        icon: const AppIcon('close', size: 18),
                       ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -355,7 +357,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                       onTap: () => Navigator.of(context).pop(),
                       child: const Padding(
                         padding: EdgeInsets.all(10),
-                        child: Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+                        child: AppIcon('back', size: 20),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -390,7 +392,7 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: Row(children: [
-                                  const Icon(Icons.search_rounded,
+                                  const AppIcon('search',
                                       size: 22, color: Color(0xFF949BA8)),
                                   const SizedBox(width: 12),
                                   Expanded(
@@ -439,148 +441,153 @@ class _GlobalSearchPageState extends State<GlobalSearchPage> {
         ),
       );
 
-  Widget _buildContent() => _query.isEmpty
-      ? _buildHistory()
-      : Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Row(children: [
+  Widget _buildContent() {
+    final c = AppColors.of(context);
+    return _query.isEmpty
+        ? _buildHistory()
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                child: Row(children: [
+                  const Expanded(
+                      child: Text('搜索联想',
+                          style: TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w600))),
+                  if (_loadingSuggestions)
+                    const Padding(
+                        padding: EdgeInsets.only(right: 12),
+                        child: SizedBox.square(
+                            dimension: 14,
+                            child:
+                                CircularProgressIndicator(strokeWidth: 1.5))),
+                  TvTap(
+                    focusNode: _searchButtonFocusNode,
+                    focusScale: 1,
+                    onTap: () => _onSearch(_query),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 10),
+                      child: Text('搜索全部',
+                          style: TextStyle(
+                              color: Theme.of(context).colorScheme.primary,
+                              fontSize: 14)),
+                    ),
+                  ),
+                ]),
+              ),
+              Expanded(
+                child: _suggestions.isNotEmpty
+                    ? ListView.builder(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        itemCount: _suggestions.length,
+                        itemBuilder: (_, index) {
+                          final item = _suggestions[index];
+                          return SearchSuggestionTile(
+                            key: ValueKey('suggestion-$_query-$index'),
+                            suggestion: item,
+                            focusNode:
+                                index == 0 ? _firstResultFocusNode : null,
+                            onSearch: () => _onSearch(item.name,
+                                useCorrect: true,
+                                source: item.source,
+                                clickedContent: 'auto',
+                                searchSourceId: item.searchSourceId.isEmpty
+                                    ? null
+                                    : item.searchSourceId,
+                                clientExtra: item.clientExtra.isEmpty
+                                    ? null
+                                    : item.clientExtra),
+                            onPlay: item.canPlay && item.drama != null
+                                ? () => _playSuggestion(item)
+                                : null,
+                          );
+                        },
+                      )
+                    : _loadingSuggestions
+                        ? const SizedBox.shrink()
+                        : Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(20),
+                              child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AppIcon('search', size: 36, color: c.muted),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                        _suggestError
+                                            ? '联想暂不可用，仍可直接搜索'
+                                            : '暂无联想，试试完整片名',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                            color: c.secondary, fontSize: 14)),
+                                    if (_suggestError)
+                                      TextButton(
+                                          onPressed: () {
+                                            _lastInput = null;
+                                            _onSearchTextChanged();
+                                          },
+                                          child: const Text('重试联想')),
+                                  ]),
+                            ),
+                          ),
+              ),
+            ],
+          );
+  }
+
+  Widget _buildHistory() {
+    final c = AppColors.of(context);
+    return _history.isEmpty
+        ? Center(
+            child: Text('输入片名或首字母，寻找想看的短剧',
+                style: TextStyle(fontSize: 14, color: c.secondary)))
+        : ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Row(children: [
                 const Expanded(
-                    child: Text('搜索联想',
+                    child: Text('历史记录',
                         style: TextStyle(
                             fontSize: 15, fontWeight: FontWeight.w600))),
-                if (_loadingSuggestions)
-                  const Padding(
-                      padding: EdgeInsets.only(right: 12),
-                      child: SizedBox.square(
-                          dimension: 14,
-                          child: CircularProgressIndicator(strokeWidth: 1.5))),
                 TvTap(
-                  focusNode: _searchButtonFocusNode,
-                  focusScale: 1,
-                  onTap: () => _onSearch(_query),
+                  onTap: () => unawaited(_clearHistory()),
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                    child: Text('搜索全部',
-                        style: TextStyle(
-                            color: Theme.of(context).colorScheme.primary,
-                            fontSize: 14)),
-                  ),
+                      padding: const EdgeInsets.all(10),
+                      child: AppIcon('trash', size: 20, color: c.secondary)),
                 ),
               ]),
-            ),
-            Expanded(
-              child: _suggestions.isNotEmpty
-                  ? ListView.builder(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      itemCount: _suggestions.length,
-                      itemBuilder: (_, index) {
-                        final item = _suggestions[index];
-                        return SearchSuggestionTile(
-                          key: ValueKey('suggestion-$_query-$index'),
-                          suggestion: item,
-                          focusNode: index == 0 ? _firstResultFocusNode : null,
-                          onSearch: () => _onSearch(item.name,
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 10,
+                runSpacing: 12,
+                children: _history.indexed
+                    .map((entry) => TvTap(
+                          focusNode:
+                              entry.$1 == 0 ? _firstHistoryFocusNode : null,
+                          borderRadius: 12,
+                          onTap: () => _onSearch(entry.$2,
                               useCorrect: true,
-                              source: item.source,
-                              clickedContent: 'auto',
-                              searchSourceId: item.searchSourceId.isEmpty
-                                  ? null
-                                  : item.searchSourceId,
-                              clientExtra: item.clientExtra.isEmpty
-                                  ? null
-                                  : item.clientExtra),
-                          onPlay: item.canPlay && item.drama != null
-                              ? () => _playSuggestion(item)
-                              : null,
-                        );
-                      },
-                    )
-                  : _loadingSuggestions
-                      ? const SizedBox.shrink()
-                      : Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.search_rounded,
-                                      size: 36, color: Color(0xFFD0D4DC)),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                      _suggestError
-                                          ? '联想暂不可用，仍可直接搜索'
-                                          : '暂无联想，试试完整片名',
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                          color: Color(0xFF8C93A1),
-                                          fontSize: 14)),
-                                  if (_suggestError)
-                                    TextButton(
-                                        onPressed: () {
-                                          _lastInput = null;
-                                          _onSearchTextChanged();
-                                        },
-                                        child: const Text('重试联想')),
-                                ]),
+                              clickedContent: 'search_history',
+                              searchSourceId: 'his###'),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: DeviceProfile.isTv ? 12 : 8),
+                            decoration: BoxDecoration(
+                                color: c.raised,
+                                borderRadius: BorderRadius.circular(12)),
+                            child: Text(entry.$2,
+                                style: TextStyle(
+                                    fontSize: DeviceProfile.isTv ? 15 : 13,
+                                    color: c.secondary)),
                           ),
-                        ),
-            ),
-          ],
-        );
-
-  Widget _buildHistory() => _history.isEmpty
-      ? const Center(
-          child: Text('输入片名或首字母，寻找想看的短剧',
-              style: TextStyle(fontSize: 14, color: Color(0xFF9CA3AF))))
-      : ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Row(children: [
-              const Expanded(
-                  child: Text('历史记录',
-                      style: TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w600))),
-              TvTap(
-                onTap: () => unawaited(_clearHistory()),
-                child: const Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Icon(Icons.delete_outline,
-                        size: 20, color: Color(0xFF999999))),
+                        ))
+                    .toList(),
               ),
-            ]),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 10,
-              runSpacing: 12,
-              children: _history.indexed
-                  .map((entry) => TvTap(
-                        focusNode:
-                            entry.$1 == 0 ? _firstHistoryFocusNode : null,
-                        borderRadius: 12,
-                        onTap: () => _onSearch(entry.$2,
-                            useCorrect: true,
-                            clickedContent: 'search_history',
-                            searchSourceId: 'his###'),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: DeviceProfile.isTv ? 12 : 8),
-                          decoration: BoxDecoration(
-                              color: const Color(0xFFF5F5F7),
-                              borderRadius: BorderRadius.circular(12)),
-                          child: Text(entry.$2,
-                              style: TextStyle(
-                                  fontSize: DeviceProfile.isTv ? 15 : 13,
-                                  color: const Color(0xFF616978))),
-                        ),
-                      ))
-                  .toList(),
-            ),
-          ],
-        );
+            ],
+          );
+  }
 }

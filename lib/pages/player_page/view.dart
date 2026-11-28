@@ -198,6 +198,13 @@ extension _PlayerView on _PlayerPageState {
               (_isDirectVideo && widget.directVideoMetadata != null)
           ? () => unawaited(_toggleLike())
           : null,
+      // 只有短剧能推荐；电视上没法打字，不显示
+      onRecommendTap: !_isDirectVideo &&
+              _drama.id != 0 &&
+              !DeviceProfile.isTv &&
+              AppServicesScope.maybeOf(context) != null
+          ? () => unawaited(_recommendToPlaza())
+          : null,
       playerInitialized: _playerInitialized,
       isLandscapeFullScreen: _systemUi.isLandscapeFullScreen,
       showLandscapeUI: _systemUi.showLandscapeUI,

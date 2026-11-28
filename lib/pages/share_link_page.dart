@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../widgets/app_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../models/drama.dart';
@@ -11,6 +12,7 @@ import '../services/hidden_feed_access.dart';
 import '../services/playback_startup_warmup.dart';
 import '../services/share_link_resolver.dart';
 import '../services/theater_video_preload_manager.dart';
+import '../theme/app_colors.dart';
 import 'player_page.dart';
 
 class ShareLinkPage extends StatefulWidget {
@@ -166,17 +168,18 @@ class _ShareLinkPageState extends State<ShareLinkPage> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final c = AppColors.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('分享链接识别',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         centerTitle: false,
-        backgroundColor: Colors.white,
+        backgroundColor: c.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           tooltip: '返回',
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          icon: const AppIcon('back', size: 20),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -189,13 +192,12 @@ class _ShareLinkPageState extends State<ShareLinkPage> {
             const Text('粘贴分享内容',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               '支持红果短剧、红果漫剧、番茄小说。\n粘贴分享链接或口令，识别后播放第一集。',
-              style: TextStyle(
-                  fontSize: 14, color: Color(0xFF999999), height: 1.7),
+              style: TextStyle(fontSize: 14, color: c.secondary, height: 1.7),
             ),
             const SizedBox(height: 24),
-            _buildInput(),
+            _buildInput(c),
             if (_error != null) ...[
               const SizedBox(height: 12),
               Semantics(
@@ -229,20 +231,20 @@ class _ShareLinkPageState extends State<ShareLinkPage> {
                   : const Text('开始识别'),
             ),
             const SizedBox(height: 14),
-            const Text('可直接粘贴整段分享文案，无需单独提取链接',
+            Text('可直接粘贴整段分享文案，无需单独提取链接',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontSize: 12, height: 1.5, color: Color(0xFF999999))),
+                style:
+                    TextStyle(fontSize: 12, height: 1.5, color: c.secondary)),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildInput() {
+  Widget _buildInput(AppColors c) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF7F7F7),
+        color: c.raised,
         borderRadius: BorderRadius.circular(16),
       ),
       padding: const EdgeInsets.fromLTRB(16, 6, 8, 16),
@@ -262,8 +264,7 @@ class _ShareLinkPageState extends State<ShareLinkPage> {
                         _controller.clear();
                         setState(() => _error = null);
                       },
-                style: TextButton.styleFrom(
-                    foregroundColor: const Color(0xFF999999)),
+                style: TextButton.styleFrom(foregroundColor: c.secondary),
                 child: const Text('清空'),
               ),
               TextButton(
@@ -285,9 +286,9 @@ class _ShareLinkPageState extends State<ShareLinkPage> {
                 if (_error != null) setState(() => _error = null);
               },
               style: const TextStyle(fontSize: 14, height: 1.6),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: '在这里输入或粘贴分享链接、口令…',
-                hintStyle: TextStyle(color: Color(0xFFBBBBBB)),
+                hintStyle: TextStyle(color: c.muted),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.zero,
               ),

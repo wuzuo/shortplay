@@ -152,16 +152,15 @@ class _SearchSeriesV3CardState extends State<_SearchSeriesV3Card> {
                       child: ColoredBox(
                         color: palette.placeholder,
                         child: season.cover.isEmpty
-                            ? const Icon(Icons.movie_outlined)
+                            ? const AppIcon('film')
                             : Image.network(season.cover,
                                 fit: BoxFit.cover,
                                 frameBuilder: (_, child, frame, synchronous) =>
                                     synchronous || frame != null
                                         ? child
-                                        : const Center(
-                                            child: Icon(Icons.movie_outlined)),
+                                        : const Center(child: AppIcon('film')),
                                 errorBuilder: (_, __, ___) =>
-                                    const Icon(Icons.movie_outlined)),
+                                    const AppIcon('film')),
                       ),
                     ),
                   ),

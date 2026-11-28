@@ -1,20 +1,25 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter/services.dart';
 
+import '../services/account_service.dart';
 import '../services/api_client.dart';
+import '../services/app_services_scope.dart';
 import '../services/app_update_service.dart';
+import '../services/cloud_sync_service.dart';
 import '../services/device_profile.dart';
 import '../services/download_service.dart';
 import '../services/hidden_feed_access.dart';
+import '../theme/app_colors.dart';
+import '../widgets/app_icon.dart';
 import '../widgets/app_notice.dart';
 import '../widgets/tv_tap.dart';
-import 'cache_page.dart';
 import 'home/continue_watching_bar.dart';
 import 'home/home_feed_page.dart';
 import 'play_history_page.dart';
-import 'settings_page.dart';
+import 'plaza/plaza_page.dart';
+import 'mine_page.dart';
 import 'twixive/twixive_home_page.dart';
 
 class HomePage extends StatefulWidget {
@@ -23,11 +28,15 @@ class HomePage extends StatefulWidget {
     required this.apiClient,
     required this.downloadService,
     this.appUpdateService,
+    this.accountService,
+    this.cloudSyncService,
   });
 
   final ApiClient apiClient;
   final DownloadService downloadService;
   final AppUpdateService? appUpdateService;
+  final AccountService? accountService;
+  final CloudSyncService? cloudSyncService;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -45,6 +54,9 @@ class _HomePageState extends State<HomePage> {
   // GlobalKey用于访问PlayHistoryPage的state，实现tab切换时刷新
   final _playHistoryKey = GlobalKey<PlayHistoryPageState>();
 
+  // 广场第一次切过去时才加载，避免 App 启动时多一次联网
+  final _plazaKey = GlobalKey<PlazaPageState>();
+
   @override
   void initState() {
     super.initState();
@@ -55,14 +67,17 @@ class _HomePageState extends State<HomePage> {
         apiClient: widget.apiClient,
         downloadService: widget.downloadService,
       ),
-      CachePage(
-        downloadService: widget.downloadService,
+      PlazaPage(
+        key: _plazaKey,
         apiClient: widget.apiClient,
+        downloadService: widget.downloadService,
       ),
-      SettingsPage(
+      MinePage(
         apiClient: widget.apiClient,
         downloadService: widget.downloadService,
         appUpdateService: widget.appUpdateService,
+        accountService: widget.accountService,
+        cloudSyncService: widget.cloudSyncService,
         onHomeModeChanged: DeviceProfile.isTv ? null : _onHomeModeChanged,
       ),
     ];
@@ -142,94 +157,103 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildScaffold() {
-    return Scaffold(
-      backgroundColor:
-          DeviceProfile.isTv ? const Color(0xFFF4F5F8) : Colors.white,
-      body: Stack(
-        children: [
-          IndexedStack(
-            index: _currentIndex,
-            children: _pages.indexed
-                .map((entry) => ExcludeFocus(
-                      excluding: entry.$1 != _currentIndex,
-                      child: entry.$2,
-                    ))
-                .toList(),
-          ),
-          // 电视端不显示，避免打乱遥控器的焦点顺序。
-          if (!DeviceProfile.isTv && !_feedAccess.enabled)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: ContinueWatchingBar(
-                apiClient: widget.apiClient,
-                downloadService: widget.downloadService,
-                active: _currentIndex == 0,
-              ),
+    final c = AppColors.of(context);
+    // 底部手势条区域透明，底部导航的底色一直铺到屏幕最下面
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: appSystemUiStyle(context),
+      child: Scaffold(
+        backgroundColor: DeviceProfile.isTv ? const Color(0xFFF4F5F8) : c.page,
+        body: Stack(
+          children: [
+            IndexedStack(
+              index: _currentIndex,
+              children: _pages.indexed
+                  .map((entry) => ExcludeFocus(
+                        excluding: entry.$1 != _currentIndex,
+                        child: entry.$2,
+                      ))
+                  .toList(),
             ),
-        ],
-      ),
-      bottomNavigationBar: DeviceProfile.isTv
-          ? _buildTvNavigation()
-          : Theme(
-              data: ThemeData(
-                splashColor: Colors.transparent,
-                highlightColor: Colors.transparent,
+            // 电视端不显示，避免打乱遥控器的焦点顺序。
+            if (!DeviceProfile.isTv && !_feedAccess.enabled)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: ContinueWatchingBar(
+                  apiClient: widget.apiClient,
+                  downloadService: widget.downloadService,
+                  active: _currentIndex == 0,
+                ),
               ),
-              child: BottomNavigationBar(
-                currentIndex: _currentIndex,
-                onTap: _selectPage,
-                type: BottomNavigationBarType.fixed,
-                backgroundColor: Colors.white,
-                elevation: 0,
-                selectedItemColor: Colors.black,
-                unselectedItemColor: const Color(0xFF999999),
-                selectedFontSize: 10,
-                unselectedFontSize: 10,
-                showSelectedLabels: true,
-                showUnselectedLabels: true,
-                items: [
-                  _svgNavItem('home', '首页'),
-                  _svgNavItem('history', '历史'),
-                  _svgNavItem('cache', '缓存'),
-                  const BottomNavigationBarItem(
-                    icon: Icon(
-                      Icons.settings_outlined,
-                      size: 28,
-                      color: Color(0xFF999999),
-                    ),
-                    activeIcon: Icon(
-                      Icons.settings_rounded,
-                      size: 28,
-                      color: Colors.black,
-                    ),
-                    label: '设置',
+          ],
+        ),
+        bottomNavigationBar: DeviceProfile.isTv
+            ? _buildTvNavigation()
+            : DecoratedBox(
+                // 顶部一条细线，和页面内容分开
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: c.stroke, width: 0.5)),
+                ),
+                child: Theme(
+                  // 沿用当前主题（深色模式），只去掉点击水波纹
+                  data: Theme.of(context).copyWith(
+                    splashColor: Colors.transparent,
+                    highlightColor: Colors.transparent,
                   ),
-                ],
+                  child: BottomNavigationBar(
+                    currentIndex: _currentIndex,
+                    onTap: _selectPage,
+                    type: BottomNavigationBarType.fixed,
+                    backgroundColor: c.surface,
+                    elevation: 0,
+                    selectedItemColor: c.text,
+                    unselectedItemColor: c.secondary,
+                    selectedFontSize: 10,
+                    unselectedFontSize: 10,
+                    showSelectedLabels: true,
+                    showUnselectedLabels: true,
+                    items: [
+                      _navItem('home', '首页'),
+                      _navItem('history', '历史'),
+                      _navItem('plaza', '广场', unreadBadge: true),
+                      _navItem('person', '我的'),
+                    ],
+                  ),
+                ),
               ),
-            ),
+      ),
     );
   }
 
-  /// 底部导航的 SVG 图标项：`assets/icons/nav_NAME.svg` 与 `nav_NAME_active.svg`。
-  static BottomNavigationBarItem _svgNavItem(String name, String label) {
+  /// 底部导航图标（统一风格的实心图标，没选中浅灰、选中品牌红）
+  BottomNavigationBarItem _navItem(String icon, String label,
+      {bool unreadBadge = false}) {
+    Widget build(Color color) {
+      final child = AppIcon(icon, size: 26, color: color);
+      return unreadBadge ? _withUnreadBadge(child) : child;
+    }
+
     return BottomNavigationBarItem(
-      icon: SvgPicture.asset(
-        'assets/icons/nav_$name.svg',
-        width: 28,
-        height: 28,
-        colorFilter: const ColorFilter.mode(
-          Color(0xFF999999),
-          BlendMode.srcIn,
-        ),
-      ),
-      activeIcon: SvgPicture.asset(
-        'assets/icons/nav_${name}_active.svg',
-        width: 28,
-        height: 28,
-      ),
+      icon: build(AppColors.of(context).muted),
+      activeIcon: build(const Color(0xFFFF2442)),
       label: label,
+    );
+  }
+
+  /// 广场图标上的未读红点
+  Widget _withUnreadBadge(Widget icon) {
+    final plaza = AppServicesScope.maybeOf(context)?.plaza;
+    if (plaza == null) return icon;
+    return ValueListenableBuilder<int>(
+      valueListenable: plaza.unread,
+      builder: (_, count, child) => Badge(
+        isLabelVisible: count > 0,
+        label: Text(count > 99 ? '99+' : '$count'),
+        backgroundColor: const Color(0xFFFF2442),
+        child: child,
+      ),
+      child: icon,
     );
   }
 
@@ -237,16 +261,12 @@ class _HomePageState extends State<HomePage> {
     setState(() => _currentIndex = index);
     // 切换到播放记录 tab 时刷新，显示最新的播放记录
     if (index == 1) _playHistoryKey.currentState?.refresh();
+    if (index == 2) _plazaKey.currentState?.onShown();
   }
 
   Widget _buildTvNavigation() {
-    const labels = ['首页', '历史', '缓存', '设置'];
-    const icons = [
-      Icons.home_outlined,
-      Icons.history_rounded,
-      Icons.download_for_offline_outlined,
-      Icons.settings_outlined,
-    ];
+    const labels = ['首页', '历史', '广场', '我的'];
+    const icons = ['home', 'history', 'plaza', 'person'];
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.fromLTRB(24, 10, 24, 14),
@@ -284,7 +304,7 @@ class _HomePageState extends State<HomePage> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(icons[index], color: color, size: 21),
+                        AppIcon(icons[index], color: color, size: 21),
                         const SizedBox(width: 8),
                         Text(labels[index],
                             style: TextStyle(

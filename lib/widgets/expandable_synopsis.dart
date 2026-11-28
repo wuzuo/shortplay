@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
+import 'app_icon.dart';
 
 import 'tv_tap.dart';
 
@@ -38,8 +40,8 @@ class _ExpandableSynopsisState extends State<ExpandableSynopsis> {
 
   @override
   Widget build(BuildContext context) {
-    const style =
-        TextStyle(fontSize: 13, height: 1.7, color: Color(0xFF7C8190));
+    final c = AppColors.of(context);
+    final style = TextStyle(fontSize: 13, height: 1.7, color: c.secondary);
     return LayoutBuilder(builder: (context, constraints) {
       final painter = TextPainter(
           text: TextSpan(text: widget.text, style: style),
@@ -58,14 +60,10 @@ class _ExpandableSynopsisState extends State<ExpandableSynopsis> {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Text(_expanded ? '收起' : '展开',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF7D8290))),
+                style: TextStyle(fontSize: 12, color: c.secondary)),
             const SizedBox(width: 2),
-            Icon(
-                _expanded
-                    ? Icons.keyboard_arrow_up_rounded
-                    : Icons.keyboard_arrow_down_rounded,
-                size: 16,
-                color: const Color(0xFF7D8290)),
+            AppIcon(_expanded ? 'chevron_up' : 'chevron_down',
+                size: 16, color: c.secondary),
           ]),
         ),
       );
@@ -91,11 +89,9 @@ class _ExpandableSynopsisState extends State<ExpandableSynopsis> {
       }
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Text('剧情简介',
+          Text('剧情简介',
               style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF484D5B))),
+                  fontSize: 13, fontWeight: FontWeight.w600, color: c.body)),
           const Spacer(),
           if (canExpand) toggle,
         ]),

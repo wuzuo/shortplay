@@ -4,6 +4,7 @@ import '../models/drama.dart';
 import '../services/api_client.dart';
 import '../services/download_service.dart';
 import '../services/favorite_drama_store.dart';
+import '../theme/app_colors.dart';
 import '../widgets/app_notice.dart';
 import '../widgets/favorite_drama_carousel.dart';
 
@@ -69,69 +70,70 @@ class _FavoriteDramasPageState extends State<FavoriteDramasPage> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-        canPop: !_managing && !_busy,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && _managing && !_busy) _toggleManagement();
-        },
-        child: Scaffold(
-          backgroundColor: Colors.white,
-          appBar: AppBar(
-            title: const Text('全部收藏'),
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.transparent,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            actions: [
-              if (_items.isNotEmpty)
-                TextButton(
-                    onPressed: _busy ? null : _toggleManagement,
-                    child: Text(_managing ? '完成' : '管理')),
-              const SizedBox(width: 8),
-            ],
-          ),
-          body: FavoriteDramaCarousel(
-            apiClient: widget.apiClient,
-            downloadService: widget.downloadService,
-            showAll: true,
-            managing: _managing,
-            selectedKeys: Set.unmodifiable(_selected),
-            onSelect: _select,
-            onItemsChanged: _onItemsChanged,
-          ),
-          bottomNavigationBar: !_managing
-              ? null
-              : SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 16, 12),
-                    child: Row(children: [
-                      TextButton(
-                          onPressed: _busy
-                              ? null
-                              : () => setState(() {
-                                    if (_selected.length == _items.length) {
-                                      _selected.clear();
-                                    } else {
-                                      _selected.addAll(
-                                          _items.map(FavoriteDramaStore.keyOf));
-                                    }
-                                  }),
-                          child: Text(_selected.length == _items.length
-                              ? '取消全选'
-                              : '全选')),
-                      Expanded(
-                        child: Text('已选 ${_selected.length} 部',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 13)),
-                      ),
-                      FilledButton(
-                          onPressed: _busy || _selected.isEmpty
-                              ? null
-                              : _removeSelected,
-                          child: Text(_busy ? '处理中…' : '取消收藏')),
-                    ]),
-                  )),
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return PopScope(
+      canPop: !_managing && !_busy,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _managing && !_busy) _toggleManagement();
+      },
+      child: Scaffold(
+        backgroundColor: c.page,
+        appBar: AppBar(
+          title: const Text('全部收藏'),
+          backgroundColor: c.surface,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          actions: [
+            if (_items.isNotEmpty)
+              TextButton(
+                  onPressed: _busy ? null : _toggleManagement,
+                  child: Text(_managing ? '完成' : '管理')),
+            const SizedBox(width: 8),
+          ],
         ),
-      );
+        body: FavoriteDramaCarousel(
+          apiClient: widget.apiClient,
+          downloadService: widget.downloadService,
+          showAll: true,
+          managing: _managing,
+          selectedKeys: Set.unmodifiable(_selected),
+          onSelect: _select,
+          onItemsChanged: _onItemsChanged,
+        ),
+        bottomNavigationBar: !_managing
+            ? null
+            : SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 16, 12),
+                  child: Row(children: [
+                    TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => setState(() {
+                                  if (_selected.length == _items.length) {
+                                    _selected.clear();
+                                  } else {
+                                    _selected.addAll(
+                                        _items.map(FavoriteDramaStore.keyOf));
+                                  }
+                                }),
+                        child: Text(
+                            _selected.length == _items.length ? '取消全选' : '全选')),
+                    Expanded(
+                      child: Text('已选 ${_selected.length} 部',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 13)),
+                    ),
+                    FilledButton(
+                        onPressed:
+                            _busy || _selected.isEmpty ? null : _removeSelected,
+                        child: Text(_busy ? '处理中…' : '取消收藏')),
+                  ]),
+                )),
+      ),
+    );
+  }
 }

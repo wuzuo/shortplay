@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../theme/app_colors.dart';
+import 'app_icon.dart';
 
 import '../models/episode.dart';
 import 'episode_selector.dart';
@@ -21,6 +23,7 @@ class DetailEpisodeStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = episodes.length.clamp(0, 12);
+    final c = AppColors.of(context);
     return SizedBox(
       height: 56,
       child: ListView.separated(
@@ -34,8 +37,8 @@ class DetailEpisodeStrip extends StatelessWidget {
             return TextButton(
               onPressed: onShowAll,
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF6B7280),
-                backgroundColor: const Color(0xFFF4F5F7),
+                foregroundColor: c.secondary,
+                backgroundColor: c.raised,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
               ),
@@ -49,7 +52,7 @@ class DetailEpisodeStrip extends StatelessWidget {
             button: true,
             child: Material(
               key: ValueKey('episode-$index'),
-              color: active ? detailAccent : const Color(0xFFF4F5F7),
+              color: active ? detailAccent : c.raised,
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 onTap: () => onSelect(index),
@@ -65,9 +68,7 @@ class DetailEpisodeStrip extends StatelessWidget {
                               fontSize: 13,
                               height: 1,
                               fontWeight: FontWeight.w600,
-                              color: active
-                                  ? Colors.white
-                                  : const Color(0xFF1F2937))),
+                              color: active ? Colors.white : c.text)),
                       if (active) ...[
                         const SizedBox(height: 5),
                         Row(
@@ -110,7 +111,7 @@ Future<int?> showDetailEpisodesSheet({
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.of(context).surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
       builder: (context) => SafeArea(
@@ -124,7 +125,7 @@ Future<int?> showDetailEpisodesSheet({
                 width: 32,
                 height: 4,
                 decoration: BoxDecoration(
-                    color: const Color(0xFFE5E7EB),
+                    color: AppColors.of(context).stroke,
                     borderRadius: BorderRadius.circular(4))),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 8, 10),
@@ -140,15 +141,16 @@ Future<int?> showDetailEpisodesSheet({
                               fontSize: 17, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
                       Text('$seasonLabel共${episodes.length}集',
-                          style: const TextStyle(
-                              fontSize: 12, color: Color(0xFF9CA3AF))),
+                          style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.of(context).secondary)),
                     ],
                   ),
                 ),
                 IconButton(
                     tooltip: '关闭选集',
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded, size: 21)),
+                    icon: const AppIcon('close', size: 21)),
               ]),
             ),
             Expanded(

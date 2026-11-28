@@ -5,7 +5,7 @@ part of 'player_controls_overlay.dart';
 //       单击暂停（中间大播放键），长按倍速。
 // 横屏全屏：顶栏（返回、剧名·集数、时间）+ 左侧锁屏 + 底部进度行 + 操作行
 //       （播放/下一集/弹幕 ｜ 倍速/清晰度/选集），选项从右侧深色面板滑出。
-// 只用现有功能，不做点赞/评论等没有后端支持的入口。
+// 竖屏右上角：推荐到广场、收藏、更多。
 
 const _kShadow = [Shadow(color: Colors.black54, blurRadius: 6)];
 const _kHgRed = Color(0xFFFF2442);
@@ -35,11 +35,9 @@ extension _HgLayouts on PlayerControlsOverlay {
               ? (isLiked ? '取消喜欢' : '喜欢')
               : (isLiked ? '取消收藏' : '收藏'),
           child: _BareIconButton(
-            icon: isDirectVideo
-                ? (isLiked
-                    ? Icons.favorite_rounded
-                    : Icons.favorite_border_rounded)
-                : (isLiked ? Icons.star_rounded : Icons.star_border_rounded),
+            appIcon: isDirectVideo
+                ? (isLiked ? 'heart' : 'heart_outline')
+                : (isLiked ? 'star' : 'star_outline'),
             color: isLiked ? _kHgRed : Colors.white,
             size: 24,
             onTap: onLikeTap,
@@ -47,12 +45,23 @@ extension _HgLayouts on PlayerControlsOverlay {
         ),
       );
 
+  Widget get _recommendButton => Semantics(
+        button: true,
+        label: '推荐到广场',
+        child: Tooltip(
+          message: '推荐到广场',
+          child: _BareIconButton(
+            appIcon: 'thumb_up',
+            size: 22,
+            onTap: onRecommendTap,
+          ),
+        ),
+      );
+
   Widget get _videoFitButton => Tooltip(
         message: isVideoFilled ? '切换为完整显示' : '铺满屏幕（等比例裁切）',
         child: _BareIconButton(
-          icon: isVideoFilled
-              ? Icons.fit_screen_rounded
-              : Icons.crop_free_rounded,
+          icon: isVideoFilled ? 'fit' : 'fullscreen',
           size: 24,
           onTap: onToggleVideoFit,
         ),
@@ -125,15 +134,13 @@ extension _HgLayouts on PlayerControlsOverlay {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
               child: Row(children: [
-                _BareIconButton(
-                    icon: Icons.arrow_back_ios_new_rounded,
-                    size: 20,
-                    onTap: onBack),
+                _BareIconButton(appIcon: 'back', size: 22, onTap: onBack),
                 const Spacer(),
+                if (onRecommendTap != null) _recommendButton,
                 if (onLikeTap != null) _likeButton,
                 _BareIconButton(
-                    icon: Icons.more_horiz,
-                    size: 26,
+                    appIcon: 'more',
+                    size: 24,
                     onTap: () => _openSettings(context)),
               ]),
             ),
@@ -246,8 +253,8 @@ extension _HgLayouts on PlayerControlsOverlay {
 class _HgPausedIcon extends StatelessWidget {
   const _HgPausedIcon();
   @override
-  Widget build(BuildContext context) => Icon(
-        Icons.play_arrow_rounded,
+  Widget build(BuildContext context) => AppIcon(
+        'play',
         size: 76,
         color: Colors.white.withValues(alpha: 0.82),
         shadows: const [Shadow(color: Colors.black38, blurRadius: 16)],
@@ -271,7 +278,7 @@ class _HgSpeedUpHint extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.fast_forward_rounded, color: Colors.white, size: 16),
+                AppIcon('speed', color: Colors.white, size: 16),
                 SizedBox(width: 6),
                 Text('2倍速快进中',
                     style: TextStyle(
@@ -367,6 +374,48 @@ class _HgLandscapeIconPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _HgLandscapeIconPainter oldDelegate) => false;
+}
+
+/// 清屏按钮的细线图标：四个角。[exit] 为 true 时角朝里（退出清屏）。
+class _HgCleanIconPainter extends CustomPainter {
+  const _HgCleanIconPainter({required this.exit});
+
+  final bool exit;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width / 18;
+    final stroke = Paint()
+      ..color = const Color(0xF2FFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4 * s
+      ..strokeJoin = StrokeJoin.round
+      ..strokeCap = StrokeCap.round;
+    const arm = 4.2;
+    // 四个角的拐点；退出时拐点往里收，开口朝外
+    for (final (x, y, dx, dy) in [
+      (2.0, 2.0, 1.0, 1.0),
+      (16.0, 2.0, -1.0, 1.0),
+      (2.0, 16.0, 1.0, -1.0),
+      (16.0, 16.0, -1.0, -1.0),
+    ]) {
+      final cx = exit ? x + dx * arm : x;
+      final cy = exit ? y + dy * arm : y;
+      final sx = exit ? -dx : dx;
+      final sy = exit ? -dy : dy;
+      canvas.drawPath(
+        Path()
+          ..moveTo(cx * s, (cy + sy * arm) * s)
+          ..lineTo(cx * s, cy * s)
+          ..lineTo((cx + sx * arm) * s, cy * s),
+        stroke,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HgCleanIconPainter oldDelegate) =>
+      oldDelegate.exit != exit;
 }
 
 /// 清屏状态：放在顶层，翻到下一集时保持不变。
@@ -528,8 +577,7 @@ class _HgEpisodeBar extends StatelessWidget {
               ValueListenableBuilder<bool>(
                 valueListenable: playingNotifier!,
                 builder: (_, playing, __) => _BareIconButton(
-                  icon:
-                      playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                  icon: playing ? 'pause' : 'play',
                   size: 25,
                   onTap: onTap,
                 ),
@@ -581,7 +629,7 @@ class _HgEpisodeBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 2),
-              const Icon(Icons.chevron_right_rounded,
+              const AppIcon('chevron_right',
                   color: Color(0x66FFFFFF), size: 16),
             ],
             const Spacer(),
@@ -594,15 +642,16 @@ class _HgEpisodeBar extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => _hgInfoHidden.value = !hidden,
+                  // 和左边「选集」图标一样的细线、18 大小；44 的点击区域
                   child: SizedBox(
                     width: 44,
                     height: 44,
-                    child: Icon(
-                      hidden
-                          ? Icons.fullscreen_exit_rounded
-                          : Icons.fullscreen_rounded,
-                      color: const Color(0xE6FFFFFF),
-                      size: 22,
+                    child: Center(
+                      child: SizedBox.square(
+                        dimension: 18,
+                        child: CustomPaint(
+                            painter: _HgCleanIconPainter(exit: hidden)),
+                      ),
                     ),
                   ),
                 ),

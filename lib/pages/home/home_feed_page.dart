@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../widgets/app_icon.dart';
 
 import '../../services/api_client.dart';
 import '../../services/device_profile.dart';
 import '../../services/download_service.dart';
+import '../../theme/app_colors.dart';
 import '../../widgets/notice_bar.dart';
 import '../../widgets/tv_tap.dart';
 import '../global_search_page.dart';
@@ -146,75 +149,83 @@ class HomeFeedPageState extends State<HomeFeedPage>
 
   Widget _buildTopBar(BuildContext context) {
     if (DeviceProfile.isTv) return _buildTvTopBar(context);
-    return SafeArea(
-      bottom: false,
-      child: Container(
-        padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 0),
-        color: Colors.white,
-        child: Row(
-          children: [
-            Expanded(
-              child: Container(
-                alignment: Alignment.centerLeft,
-                child: TabBar(
-                  controller: _tabController,
-                  isScrollable: true,
-                  indicatorColor: const Color(0xFFFF2442),
-                  indicatorSize: TabBarIndicatorSize.label,
-                  indicatorWeight: 2,
-                  labelColor: const Color(0xFF333333),
-                  unselectedLabelColor: const Color(0xFF999999),
-                  labelStyle: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                  unselectedLabelStyle: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.normal,
-                  ),
-                  dividerColor: Colors.transparent,
-                  overlayColor: WidgetStateProperty.resolveWith((states) {
-                    if (DeviceProfile.usesFocusUi &&
-                        states.contains(WidgetState.focused)) {
-                      return const Color(0xFFFF2442).withAlpha(90);
-                    }
-                    return Colors.transparent;
-                  }),
-                  splashFactory: NoSplash.splashFactory,
-                  tabAlignment: TabAlignment.start,
-                  padding: EdgeInsets.zero,
-                  labelPadding: const EdgeInsets.only(right: 24),
-                  tabs: const [
-                    Tab(text: '首页'),
-                    Tab(text: '新剧'),
-                    Tab(text: '推荐'),
-                    Tab(text: '热播'),
-                    Tab(text: '收藏'),
-                    Tab(text: '热搜'),
-                  ],
-                ),
-              ),
-            ),
-            IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => GlobalSearchPage(
-                      apiClient: widget.apiClient,
-                      downloadService: widget.downloadService,
+    final c = AppColors.of(context);
+    // 顶栏的颜色一直铺到状态栏下面，状态栏图标颜色跟着深浅色走
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: appSystemUiStyle(context),
+      child: ColoredBox(
+        color: c.surface,
+        child: SafeArea(
+          bottom: false,
+          child: Container(
+            padding:
+                const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    alignment: Alignment.centerLeft,
+                    child: TabBar(
+                      controller: _tabController,
+                      isScrollable: true,
+                      indicatorColor: const Color(0xFFFF2442),
+                      indicatorSize: TabBarIndicatorSize.label,
+                      indicatorWeight: 2,
+                      labelColor: c.text,
+                      unselectedLabelColor: c.secondary,
+                      labelStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      unselectedLabelStyle: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.normal,
+                      ),
+                      dividerColor: Colors.transparent,
+                      overlayColor: WidgetStateProperty.resolveWith((states) {
+                        if (DeviceProfile.usesFocusUi &&
+                            states.contains(WidgetState.focused)) {
+                          return const Color(0xFFFF2442).withAlpha(90);
+                        }
+                        return Colors.transparent;
+                      }),
+                      splashFactory: NoSplash.splashFactory,
+                      tabAlignment: TabAlignment.start,
+                      padding: EdgeInsets.zero,
+                      labelPadding: const EdgeInsets.only(right: 24),
+                      tabs: const [
+                        Tab(text: '首页'),
+                        Tab(text: '新剧'),
+                        Tab(text: '推荐'),
+                        Tab(text: '热播'),
+                        Tab(text: '收藏'),
+                        Tab(text: '热搜'),
+                      ],
                     ),
                   ),
-                );
-              },
-              icon: const Icon(Icons.search, color: Color(0xFF333333)),
-              padding: const EdgeInsets.all(8),
-              constraints: const BoxConstraints(
-                minWidth: 44,
-                minHeight: 44,
-              ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => GlobalSearchPage(
+                          apiClient: widget.apiClient,
+                          downloadService: widget.downloadService,
+                        ),
+                      ),
+                    );
+                  },
+                  icon: AppIcon('search', color: c.icon),
+                  padding: const EdgeInsets.all(8),
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -228,8 +239,7 @@ class HomeFeedPageState extends State<HomeFeedPage>
         padding: const EdgeInsets.fromLTRB(32, 22, 32, 12),
         child: Row(
           children: [
-            const Icon(Icons.play_circle_filled_rounded,
-                size: 27, color: Color(0xFFFF2442)),
+            const AppIcon('play_circle', size: 27, color: Color(0xFFFF2442)),
             const SizedBox(width: 9),
             const Text('龙龙短剧',
                 style: TextStyle(
@@ -295,8 +305,7 @@ class HomeFeedPageState extends State<HomeFeedPage>
                 message: '搜索',
                 child: Padding(
                   padding: EdgeInsets.all(11),
-                  child: Icon(Icons.search_rounded,
-                      color: Color(0xFF424957), size: 23),
+                  child: AppIcon('search', color: Color(0xFF424957), size: 23),
                 ),
               ),
             ),

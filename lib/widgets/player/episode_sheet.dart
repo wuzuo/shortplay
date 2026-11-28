@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../app_icon.dart';
 
 import '../../models/drama_season.dart';
 import '../../models/episode.dart';
@@ -280,8 +281,8 @@ class _EpisodeSheetHeader extends StatelessWidget {
                     color: Colors.black.withValues(alpha: 0.05),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.close_rounded,
+                  child: const AppIcon(
+                    'close',
                     color: Color(0xFF424242),
                     size: 18,
                   ),

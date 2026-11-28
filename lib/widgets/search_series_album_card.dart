@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../models/drama.dart';
 import '../models/search_results.dart';
 import '../services/device_profile.dart';
+import '../theme/app_colors.dart';
 import 'tv_tap.dart';
 
 /// 仅呈现搜索响应明确提供的 SeriesAlbum，不请求或拼接播放器合集目录。
@@ -40,7 +42,7 @@ class _SearchSeriesAlbumCardState extends State<SearchSeriesAlbumCard> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: AppColors.of(context).surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
       builder: (_) => _SeriesAlbumPanel(album: widget.album),
@@ -55,6 +57,7 @@ class _SearchSeriesAlbumCardState extends State<SearchSeriesAlbumCard> {
   Widget build(BuildContext context) {
     final preview = widget.album.preview;
     final tv = DeviceProfile.isTv;
+    final c = AppColors.of(context);
     return SizedBox(
       width: tv ? 112 : 84,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -72,9 +75,9 @@ class _SearchSeriesAlbumCardState extends State<SearchSeriesAlbumCard> {
                 width: tv ? 112 : 84,
                 height: tv ? 157 : 118,
                 child: Stack(fit: StackFit.expand, children: [
-                  _cover(preview.cover),
+                  _cover(preview.cover, c.placeholder),
                   const Center(
-                      child: Icon(Icons.play_circle_fill,
+                      child: AppIcon('play_circle',
                           size: 20, color: Colors.white)),
                 ]),
               ),
@@ -84,9 +87,7 @@ class _SearchSeriesAlbumCardState extends State<SearchSeriesAlbumCard> {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: tv ? 16 : 13,
-                    height: 1.4,
-                    color: const Color(0xFF222222))),
+                    fontSize: tv ? 16 : 13, height: 1.4, color: c.text)),
           ]),
         ),
         TvTap(
@@ -102,10 +103,8 @@ class _SearchSeriesAlbumCardState extends State<SearchSeriesAlbumCard> {
                   child: Text('共${widget.album.items.length}季',
                       maxLines: 1,
                       style: TextStyle(
-                          fontSize: tv ? 15 : 12,
-                          color: const Color(0xFF999999)))),
-              const Icon(Icons.chevron_right,
-                  size: 16, color: Color(0xFF999999)),
+                          fontSize: tv ? 15 : 12, color: c.secondary))),
+              AppIcon('chevron_right', size: 16, color: c.secondary),
             ]),
           ),
         ),
@@ -204,7 +203,7 @@ class _SeriesAlbumPanelState extends State<_SeriesAlbumPanel> {
               focusScale: 1,
               onTap: () => Navigator.of(context).pop(),
               child: const Padding(
-                  padding: EdgeInsets.all(10), child: Icon(Icons.close)),
+                  padding: EdgeInsets.all(10), child: AppIcon('close')),
             ),
           ]),
         ),
@@ -225,6 +224,7 @@ class _SeriesAlbumPanelState extends State<_SeriesAlbumPanel> {
   Widget _item(SearchSeriesItem item, int index) {
     final tv = DeviceProfile.isTv;
     final playable = item.isPlayable && item.drama != null;
+    final c = AppColors.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: TvTap(
@@ -244,7 +244,7 @@ class _SeriesAlbumPanelState extends State<_SeriesAlbumPanel> {
                 child: SizedBox(
                     width: tv ? 58 : 48,
                     height: tv ? 81 : 67,
-                    child: _cover(item.cover))),
+                    child: _cover(item.cover, c.placeholder))),
             const SizedBox(width: 12),
             Expanded(
                 child: Text(item.title,
@@ -254,11 +254,9 @@ class _SeriesAlbumPanelState extends State<_SeriesAlbumPanel> {
                         fontSize: tv ? 18 : 15, fontWeight: FontWeight.w500))),
             const SizedBox(width: 12),
             if (playable)
-              const Icon(Icons.play_circle_outline,
-                  size: 26, color: Color(0xFFFA7705))
+              const AppIcon('play_circle', size: 26, color: Color(0xFFFA7705))
             else
-              const Text('待上线',
-                  style: TextStyle(fontSize: 13, color: Color(0xFF999999))),
+              Text('待上线', style: TextStyle(fontSize: 13, color: c.secondary)),
           ]),
         ),
       ),
@@ -266,9 +264,9 @@ class _SeriesAlbumPanelState extends State<_SeriesAlbumPanel> {
   }
 }
 
-Widget _cover(String url) => url.isEmpty
-    ? const ColoredBox(color: Color(0xFFEAEAEA))
+/// [placeholder] 是图片加载前 / 失败时的占位底色，跟随深浅色主题
+Widget _cover(String url, Color placeholder) => url.isEmpty
+    ? ColoredBox(color: placeholder)
     : Image.network(url,
         fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) =>
-            const ColoredBox(color: Color(0xFFEAEAEA)));
+        errorBuilder: (_, __, ___) => ColoredBox(color: placeholder));

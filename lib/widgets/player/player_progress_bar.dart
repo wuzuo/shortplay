@@ -80,10 +80,8 @@ class _PlaybackProgressBarState extends State<_PlaybackProgressBar> {
           children: [
             GestureDetector(
               onTap: widget.onTogglePlay,
-              child: Icon(
-                widget.playingNotifier.value
-                    ? Icons.pause_rounded
-                    : Icons.play_arrow_rounded,
+              child: AppIcon(
+                widget.playingNotifier.value ? 'pause' : 'play',
                 color: Colors.white,
                 size: 26,
               ),
@@ -238,12 +236,17 @@ class _GlassButton extends StatelessWidget {
 
 class _BareIconButton extends StatelessWidget {
   const _BareIconButton(
-      {required this.icon,
+      {this.icon,
+      this.appIcon,
       this.size = 22,
       this.onTap,
-      this.color = Colors.white});
+      this.color = Colors.white})
+      : assert(icon != null || appIcon != null);
 
-  final IconData icon;
+  final String? icon;
+
+  /// 统一风格的图标名（assets/icons/app/），优先于 [icon]
+  final String? appIcon;
   final Color color;
   final double size;
   final VoidCallback? onTap;
@@ -255,12 +258,21 @@ class _BareIconButton extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(10),
-        child: Icon(
-          icon,
-          color: color,
-          size: size,
-          shadows: const [Shadow(color: Colors.black38, blurRadius: 6)],
-        ),
+        child: appIcon != null
+            // SVG 没有文字阴影，用一层模糊的深色图标垫底，压在亮的画面上也看得清
+            ? Stack(alignment: Alignment.center, children: [
+                ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
+                  child: AppIcon(appIcon!, size: size, color: Colors.black38),
+                ),
+                AppIcon(appIcon!, size: size, color: color),
+              ])
+            : AppIcon(
+                icon!,
+                color: color,
+                size: size,
+                shadows: const [Shadow(color: Colors.black38, blurRadius: 6)],
+              ),
       ),
     );
   }

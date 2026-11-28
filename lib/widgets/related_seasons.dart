@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/drama_season.dart';
 import '../services/device_profile.dart';
+import '../theme/app_colors.dart';
 import 'tv_tap.dart';
 
 /// 选集区内的横向季标签，切季后保留当前详情页和遥控器焦点。
@@ -60,10 +61,11 @@ class _RelatedSeasonsState extends State<RelatedSeasons> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Container(
       height: 46,
-      decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: Color(0xFFF0F1F5)))),
+      decoration:
+          BoxDecoration(border: Border(bottom: BorderSide(color: c.stroke))),
       child: SingleChildScrollView(
         controller: _scrollController,
         scrollDirection: Axis.horizontal,
@@ -100,7 +102,7 @@ class _RelatedSeasonsState extends State<RelatedSeasons> {
                                               : FontWeight.w500,
                                           color: current
                                               ? const Color(0xFFFF3455)
-                                              : const Color(0xFF969CAB)),
+                                              : c.secondary),
                                       child: Text('第${season.order}季')))),
                           AnimatedContainer(
                               duration: const Duration(milliseconds: 160),

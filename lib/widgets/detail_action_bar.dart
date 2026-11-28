@@ -1,6 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
+import 'app_icon.dart';
+
 import 'detail_episode_strip.dart';
 
 /// 手机详情页底栏，播放卡片在前，缓存作为右侧辅助操作。
@@ -10,6 +13,7 @@ class DetailActionBar extends StatelessWidget {
     required this.onPlay,
     this.onDownload,
     this.onFavorite,
+    this.onRecommend,
     this.isFavorite = false,
     this.addingDownloads = false,
   });
@@ -17,57 +21,76 @@ class DetailActionBar extends StatelessWidget {
   final VoidCallback onPlay;
   final VoidCallback? onDownload;
   final VoidCallback? onFavorite;
+
+  /// 推荐到广场；为空时不显示
+  final VoidCallback? onRecommend;
   final bool isFavorite;
   final bool addingDownloads;
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-        color: Colors.white,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: _PlayAction(onPressed: onPlay)),
-                  if (onFavorite != null) ...[
-                    const SizedBox(width: 10),
-                    SizedBox(
-                        width: 58,
-                        child: TextButton(
-                          onPressed: onFavorite,
-                          child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                    isFavorite
-                                        ? Icons.star_rounded
-                                        : Icons.star_border_rounded,
-                                    color: isFavorite
-                                        ? const Color(0xFFFFAA32)
-                                        : const Color(0xFF515866)),
-                                const SizedBox(height: 5),
-                                Text(isFavorite ? '已收藏' : '收藏',
-                                    style: const TextStyle(fontSize: 11)),
-                              ]),
-                        )),
-                  ],
-                  if (onDownload != null) ...[
-                    const SizedBox(width: 10),
-                    _DownloadAction(
-                      onPressed: addingDownloads ? null : onDownload,
-                      addingDownloads: addingDownloads,
-                    ),
-                  ],
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return ColoredBox(
+      color: c.surface,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: _PlayAction(onPressed: onPlay)),
+                if (onRecommend != null) ...[
+                  const SizedBox(width: 10),
+                  SizedBox(
+                      width: 58,
+                      child: TextButton(
+                        onPressed: onRecommend,
+                        child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppIcon('thumb_up', color: c.icon),
+                              const SizedBox(height: 5),
+                              const Text('推荐', style: TextStyle(fontSize: 11)),
+                            ]),
+                      )),
                 ],
-              ),
+                if (onFavorite != null) ...[
+                  const SizedBox(width: 10),
+                  SizedBox(
+                      width: 58,
+                      child: TextButton(
+                        onPressed: onFavorite,
+                        child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppIcon(isFavorite ? 'star' : 'star_outline',
+                                  color: isFavorite
+                                      ? const Color(0xFFFFAA32)
+                                      : c.icon),
+                              const SizedBox(height: 5),
+                              Text(isFavorite ? '已收藏' : '收藏',
+                                  style: const TextStyle(fontSize: 11)),
+                            ]),
+                      )),
+                ],
+                if (onDownload != null) ...[
+                  const SizedBox(width: 10),
+                  _DownloadAction(
+                    onPressed: addingDownloads ? null : onDownload,
+                    addingDownloads: addingDownloads,
+                  ),
+                ],
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _DownloadAction extends StatelessWidget {
@@ -80,45 +103,48 @@ class _DownloadAction extends StatelessWidget {
   final bool addingDownloads;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: 64,
-        child: TextButton(
-          onPressed: onPressed,
-          style: TextButton.styleFrom(
-            backgroundColor: const Color(0xFFF6F7F9),
-            foregroundColor: const Color(0xFF515866),
-            disabledForegroundColor: const Color(0xFF969CA6),
-            minimumSize: const Size(64, 64),
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-            side: const BorderSide(color: Color(0xFFECEEF2)),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                height: 22,
-                width: 22,
-                child: addingDownloads
-                    ? const Center(child: CupertinoActivityIndicator(radius: 9))
-                    : const Icon(CupertinoIcons.arrow_down_to_line, size: 22),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                addingDownloads ? '添加中' : '缓存',
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  height: 1.2,
-                ),
-              ),
-            ],
+  Widget build(BuildContext context) {
+    final c = AppColors.of(context);
+    return SizedBox(
+      width: 64,
+      child: TextButton(
+        onPressed: onPressed,
+        style: TextButton.styleFrom(
+          backgroundColor: c.raised,
+          foregroundColor: c.icon,
+          disabledForegroundColor: c.secondary,
+          minimumSize: const Size(64, 64),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+          side: BorderSide(color: c.stroke),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
         ),
-      );
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 22,
+              width: 22,
+              child: addingDownloads
+                  ? const Center(child: CupertinoActivityIndicator(radius: 9))
+                  : const AppIcon('download', size: 22),
+            ),
+            const SizedBox(height: 5),
+            Text(
+              addingDownloads ? '添加中' : '缓存',
+              style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+                height: 1.2,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _PlayAction extends StatelessWidget {
@@ -151,8 +177,7 @@ class _PlayAction extends StatelessWidget {
                 child: Center(
                   child: Padding(
                     padding: EdgeInsets.only(left: 2),
-                    child: Icon(CupertinoIcons.play_fill,
-                        size: 15, color: detailAccent),
+                    child: AppIcon('play', size: 15, color: detailAccent),
                   ),
                 ),
               ),

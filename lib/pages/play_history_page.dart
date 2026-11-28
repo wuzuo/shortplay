@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/app_icon.dart';
 
 import '../models/playback_record.dart';
 import '../services/api_client.dart';
 import '../services/download_service.dart';
 import '../services/playback_history_store.dart';
+import '../theme/app_colors.dart';
 import '../widgets/app_notice.dart';
 import '../widgets/tv_tap.dart';
 import 'playback_record_launcher.dart';
@@ -171,8 +174,9 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: c.page,
       bottomNavigationBar: !_managing
           ? null
           : SafeArea(
@@ -211,20 +215,20 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
               physics: const BouncingScrollPhysics(),
               slivers: [
                 SliverAppBar(
-                  title: const Text(
+                  title: Text(
                     '播放记录',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1D1D1F),
+                      color: c.text,
                     ),
                   ),
                   centerTitle: false,
                   pinned: true,
-                  backgroundColor: Colors.white,
+                  backgroundColor: c.surface,
                   surfaceTintColor: Colors.transparent,
                   elevation: 0,
-                  foregroundColor: const Color(0xFF1D1D1F),
+                  foregroundColor: c.text,
                   actions: [
                     if (_displayItems.isNotEmpty)
                       TextButton(
@@ -241,7 +245,7 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
                         child: TextButton(
                           onPressed: _deleting ? null : _clearAll,
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF999999),
+                            foregroundColor: c.secondary,
                             textStyle: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
@@ -259,20 +263,8 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.history_edu_rounded,
-                            size: 80,
-                            color: Colors.grey[200],
-                          ),
-                          const SizedBox(height: 24),
-                          Text(
-                            '暂无播放记录',
-                            style: TextStyle(
-                              color: Colors.grey[400],
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
+                          const EmptyState(
+                              caption: '暂无播放记录', detail: '去首页找部好剧吧'),
                         ],
                       ),
                     ),
@@ -287,10 +279,10 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
                           padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                           child: Text(
                             item.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1D1D1F),
+                              color: c.text,
                             ),
                           ),
                         );
@@ -312,6 +304,7 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
   }
 
   Widget _buildRecordItem(PlaybackRecord record) {
+    final c = AppColors.of(context);
     final defaultCover = Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -321,8 +314,8 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
         ),
       ),
       child: const Center(
-        child: Icon(
-          Icons.folder_shared_rounded,
+        child: AppIcon(
+          'folder',
           color: Color(0xFF1E88E5),
           size: 28,
         ),
@@ -338,8 +331,8 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 24),
         color: const Color(0xFFFF2442),
-        child: const Icon(
-          Icons.delete_forever_rounded,
+        child: const AppIcon(
+          'trash',
           color: Colors.white,
           size: 28,
         ),
@@ -387,14 +380,14 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
               if (_managing)
                 Padding(
                   padding: const EdgeInsets.only(right: 12),
-                  child: Icon(
+                  child: AppIcon(
                       _selected.contains(PlaybackHistoryStore.recordKey(record))
-                          ? Icons.check_circle_rounded
-                          : Icons.radio_button_unchecked_rounded,
+                          ? 'check_circle'
+                          : 'radio_off',
                       color: _selected
                               .contains(PlaybackHistoryStore.recordKey(record))
                           ? const Color(0xFFFF2442)
-                          : Colors.grey,
+                          : c.muted,
                       semanticLabel: _selected
                               .contains(PlaybackHistoryStore.recordKey(record))
                           ? '已选择'
@@ -405,7 +398,7 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
                 width: 110,
                 height: 62,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F0F0),
+                  color: c.placeholder,
                   borderRadius: BorderRadius.circular(6),
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -429,8 +422,8 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
                           color: Colors.black.withValues(alpha: 0.3),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
-                          Icons.play_arrow_rounded,
+                        child: const AppIcon(
+                          'play',
                           color: Colors.white,
                           size: 16,
                         ),
@@ -450,10 +443,10 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
                       record.dramaName.isEmpty ? '未命名短剧' : record.dramaName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF333333),
+                        color: c.text,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -465,7 +458,7 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
                             vertical: 1,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF0F0),
+                            color: c.accentSoft,
                             borderRadius: BorderRadius.circular(2),
                           ),
                           child: Text(
@@ -480,9 +473,9 @@ class PlayHistoryPageState extends State<PlayHistoryPage> {
                         const SizedBox(width: 8),
                         Text(
                           '看到 ${_formatMs(record.positionMs)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF999999),
+                            color: c.secondary,
                           ),
                         ),
                       ],

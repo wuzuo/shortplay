@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/twixive.dart';
 import '../../services/api_client.dart';
+import '../../theme/app_colors.dart';
 import 'twixive_list.dart';
 
 class TwixiveHomePage extends StatelessWidget {
@@ -11,30 +12,31 @@ class TwixiveHomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return DefaultTabController(
       length: 6,
       child: ColoredBox(
-        color: Colors.white,
+        color: c.surface,
         child: SafeArea(
           bottom: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const TabBar(
+              TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                labelPadding: EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                labelPadding: const EdgeInsets.symmetric(horizontal: 16),
                 indicatorSize: TabBarIndicatorSize.label,
-                indicatorColor: Color(0xFFFF2442),
-                labelColor: Color(0xFF20232B),
-                unselectedLabelColor: Color(0xFF8B8F98),
+                indicatorColor: const Color(0xFFFF2442),
+                labelColor: c.text,
+                unselectedLabelColor: c.secondary,
                 labelStyle:
-                    TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
                 unselectedLabelStyle:
-                    TextStyle(fontSize: 16, fontWeight: FontWeight.w400),
-                dividerColor: Color(0xFFF0F1F4),
-                tabs: [
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w400),
+                dividerColor: c.stroke,
+                tabs: const [
                   Tab(text: '首页'),
                   Tab(text: '新剧'),
                   Tab(text: '排行榜'),
@@ -69,10 +71,10 @@ class TwixiveUserPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).page,
         appBar: AppBar(
             title: Text(user.label),
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.of(context).surface,
             surfaceTintColor: Colors.transparent),
         body: TwixiveList(apiClient: apiClient, user: user),
       );

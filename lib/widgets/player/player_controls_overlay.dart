@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 
 import '../../services/device_profile.dart';
+import '../app_icon.dart';
 import '../tv_side_panel.dart';
 
 import 'player_more_menu.dart';
@@ -59,6 +61,7 @@ class PlayerControlsOverlay extends StatelessWidget {
     this.isDirectVideo = false,
     this.isLiked = false,
     this.onLikeTap,
+    this.onRecommendTap,
     this.durationMsNotifier,
     this.videoWidth = 0,
     this.videoHeight = 0,
@@ -89,6 +92,9 @@ class PlayerControlsOverlay extends StatelessWidget {
   final bool isDirectVideo;
   final bool isLiked;
   final VoidCallback? onLikeTap;
+
+  /// 推荐到广场（竖屏右上角，收藏左边）；为空时不显示
+  final VoidCallback? onRecommendTap;
   final double playbackSpeed;
   final ValueNotifier<int> positionMsNotifier;
   final ValueNotifier<bool> playingNotifier;
@@ -322,8 +328,8 @@ class _TopControls extends StatelessWidget {
                 onTap: onBack,
                 child: const _GlassButton(
                   padding: EdgeInsets.all(10),
-                  child: Icon(
-                    Icons.arrow_back_ios_new_rounded,
+                  child: AppIcon(
+                    'back',
                     color: Colors.white,
                     size: 18,
                   ),
@@ -374,8 +380,7 @@ class _TopControls extends StatelessWidget {
                         sleepTimerMinutes: sleepTimerMinutes,
                         child: const _GlassButton(
                           padding: EdgeInsets.all(10),
-                          child: Icon(Icons.more_horiz,
-                              color: Colors.white, size: 20),
+                          child: AppIcon('more', color: Colors.white, size: 20),
                         ),
                       ),
                     ]),
@@ -412,8 +417,8 @@ class _SpeedUpHint extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.fast_forward_rounded,
+                  const AppIcon(
+                    'speed',
                     color: Colors.white,
                     size: 16,
                   ),
@@ -454,8 +459,8 @@ class _CenterPlayButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
               border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
             ),
-            child: const Icon(
-              Icons.play_arrow_rounded,
+            child: const AppIcon(
+              'play',
               color: Colors.white,
               size: 52,
             ),

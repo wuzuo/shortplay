@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
 
 enum AppNoticeKind { success, info, error }
 
@@ -17,7 +18,7 @@ void showAppNotice(
   required String message,
   String? detail,
   AppNoticeKind kind = AppNoticeKind.info,
-  IconData? icon,
+  String? icon,
   bool abovePlayerControls = false,
 }) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -156,28 +157,25 @@ class AppNoticeCard extends StatelessWidget {
   final String message;
   final String? detail;
   final AppNoticeKind kind;
-  final IconData? icon;
+  final String? icon;
 
   /// 状态徽标：成功 = 绿底对勾，失败 = 红底感叹号；普通提示默认不显示，
   /// 调用方传了 [icon] 时用白色图标。
   Widget? _badge() {
-    final (Color? bg, IconData? glyph) = switch (kind) {
-      AppNoticeKind.success => (const Color(0xFF2FC86B), Icons.check_rounded),
-      AppNoticeKind.error => (
-          const Color(0xFFFF3B55),
-          Icons.priority_high_rounded
-        ),
+    final (Color? bg, String? glyph) = switch (kind) {
+      AppNoticeKind.success => (const Color(0xFF2FC86B), 'check'),
+      AppNoticeKind.error => (const Color(0xFFFF3B55), 'alert'),
       AppNoticeKind.info => (null, null),
     };
     if (icon != null && bg == null) {
-      return Icon(icon, size: 18, color: Colors.white);
+      return AppIcon(icon!, size: 18, color: Colors.white);
     }
     if (bg == null) return null;
     return Container(
       width: 20,
       height: 20,
       decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: Icon(icon ?? glyph, size: 14, color: Colors.white),
+      child: AppIcon(icon ?? glyph!, size: 14, color: Colors.white),
     );
   }
 

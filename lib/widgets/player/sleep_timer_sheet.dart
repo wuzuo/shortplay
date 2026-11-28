@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../app_icon.dart';
 
 /// null 表示返回不修改；Duration.zero 表示取消已有定时。
 Future<Duration?> showSleepTimerSheet({
@@ -79,8 +80,7 @@ class _SleepTimerPanel extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: const Color(0xFFD95C6E).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.bedtime_outlined,
-                    color: Color(0xFFD95C6E))),
+                child: const AppIcon('moon', color: Color(0xFFD95C6E))),
             const SizedBox(width: 12),
             Expanded(
                 child: Column(
@@ -99,8 +99,8 @@ class _SleepTimerPanel extends StatelessWidget {
             IconButton(
                 tooltip: '关闭定时设置',
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded,
-                    color: Color(0xFF424242), size: 20)),
+                icon:
+                    const AppIcon('close', color: Color(0xFF424242), size: 20)),
           ]),
           const SizedBox(height: 22),
           const Align(

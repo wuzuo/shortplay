@@ -3,18 +3,22 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../widgets/app_icon.dart';
 import 'package:flutter/services.dart';
 
 import '../models/drama.dart';
 import '../models/drama_season.dart';
 import '../models/episode.dart';
+import '../models/plaza.dart';
 import '../services/api_client.dart';
+import '../services/app_services_scope.dart';
 import '../services/device_profile.dart';
 import '../services/download_service.dart';
 import '../services/favorite_drama_store.dart';
 import '../services/playback_history_store.dart';
 import '../services/playback_startup_warmup.dart';
 import '../services/theater_video_preload_manager.dart';
+import '../theme/app_colors.dart';
 import '../widgets/app_notice.dart';
 import '../widgets/detail_action_bar.dart';
 import '../widgets/detail_episode_strip.dart';
@@ -24,6 +28,8 @@ import '../widgets/related_seasons.dart';
 import '../widgets/tv_drama_detail_view.dart';
 import '../widgets/tv_tap.dart';
 import 'player_page.dart';
+import 'plaza/compose_post_page.dart';
+import 'plaza/plaza_widgets.dart' show ensurePlazaLogin;
 
 part 'drama_detail_page/actions.dart'; // 数据加载与播放 / 缓存操作
 part 'drama_detail_page/phone_layout.dart'; // 手机竖屏布局
@@ -126,26 +132,27 @@ class _DramaDetailPageState extends State<DramaDetailPage> {
     // 设置状态栏样式
     SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light);
     final size = MediaQuery.of(context).size;
+    final c = AppColors.of(context);
 
     // 加载中显示指示器
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: Colors.white,
-        body: Center(child: CupertinoActivityIndicator(radius: 12)),
+      return Scaffold(
+        backgroundColor: c.page,
+        body: const Center(child: CupertinoActivityIndicator(radius: 12)),
       );
     }
 
     // 加载失败或无数据（仅剧场资源需要加载详情）
     if (_detailDrama == null && widget.drama.isTheaterResource) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: c.page,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: c.surface,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: Colors.black,
+            icon: AppIcon(
+              'back',
+              color: c.text,
             ),
             onPressed: () => Navigator.of(context).pop(),
           ),
@@ -154,15 +161,15 @@ class _DramaDetailPageState extends State<DramaDetailPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.error_outline_rounded,
+              AppIcon(
+                'alert',
                 size: 48,
-                color: Colors.grey[400],
+                color: c.muted,
               ),
               const SizedBox(height: 16),
               Text(
                 '加载失败',
-                style: TextStyle(color: Colors.grey[600], fontSize: 16),
+                style: TextStyle(color: c.secondary, fontSize: 16),
               ),
               const SizedBox(height: 24),
               ElevatedButton(
@@ -189,7 +196,7 @@ class _DramaDetailPageState extends State<DramaDetailPage> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: c.surface,
       bottomNavigationBar: _buildImmersiveActions(context),
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
@@ -210,9 +217,9 @@ class _DramaDetailPageState extends State<DramaDetailPage> {
                     initiallyExpanded: true),
               ],
               if (_prefetchedEpisodes != null) ...[
-                const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Divider(height: 1, color: Color(0xFFF3F4F6))),
+                Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Divider(height: 1, color: c.stroke)),
                 _buildCompactEpisodes(),
               ],
             ])),

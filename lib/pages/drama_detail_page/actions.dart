@@ -32,16 +32,17 @@ extension _DetailActions on _DramaDetailPageState {
   }
 
   Widget? _buildSeasonSelector() {
+    final c = AppColors.of(context);
     if (_loadingSeasons) {
-      return const Padding(
-          padding: EdgeInsets.symmetric(vertical: 16),
-          child: Text('正在查找其他季…', style: TextStyle(color: Color(0xFF9299A6))));
+      return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Text('正在查找其他季…', style: TextStyle(color: c.secondary)));
     }
     if (_seasonsFailed) {
       return Row(children: [
-        const Expanded(
+        Expanded(
             child: Text('其他季暂时加载失败',
-                style: TextStyle(color: Color(0xFF9299A6), fontSize: 13))),
+                style: TextStyle(color: c.secondary, fontSize: 13))),
         TextButton(onPressed: _loadSeasons, child: const Text('重试')),
       ]);
     }
@@ -174,5 +175,25 @@ extension _DetailActions on _DramaDetailPageState {
     } finally {
       if (mounted) _refresh(() => _addingDownloads = false);
     }
+  }
+
+  /// 推荐到广场：需要登录，自动带上这部剧的卡片
+  Future<void> _recommendToPlaza(BuildContext context) async {
+    if (!await ensurePlazaLogin(context) || !context.mounted) return;
+    final d = drama;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => ComposePostPage(
+        type: PlazaPostType.recommend,
+        drama: PlazaDrama(
+          id: d.id,
+          name: d.name,
+          cover: d.cover,
+          theater: d.isTheaterResource,
+          tags: d.tags.take(5).toList(),
+          score: d.score ?? '',
+          status: d.status,
+        ),
+      ),
+    ));
   }
 }

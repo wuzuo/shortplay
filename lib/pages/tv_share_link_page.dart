@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../widgets/app_icon.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../models/drama.dart';
@@ -269,7 +270,7 @@ class _TvShareLinkPageState extends State<TvShareLinkPage>
                                 ? const Center(
                                     child: CircularProgressIndicator())
                                 : _session == null
-                                    ? const Icon(Icons.qr_code_rounded,
+                                    ? const AppIcon('qr',
                                         size: 96, color: Color(0xFFB3BAC7))
                                     : QrImageView(
                                         data: _session!.inputUrl,

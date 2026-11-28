@@ -5,6 +5,7 @@ import '../../models/drama.dart';
 import '../../services/api_client.dart';
 import '../../services/device_profile.dart';
 import '../../services/download_service.dart';
+import '../../theme/app_colors.dart';
 import '../../widgets/tv_tap.dart';
 import '../drama_detail_page.dart';
 
@@ -23,6 +24,7 @@ class HomeDramaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return TvTap(
       borderRadius: DeviceProfile.isTv ? 14 : 12,
       onTap: () {
@@ -53,7 +55,7 @@ class HomeDramaCard extends StatelessWidget {
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  color: Colors.grey[200],
+                  color: c.placeholder,
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Stack(
@@ -63,7 +65,7 @@ class HomeDramaCard extends StatelessWidget {
                       imageUrl: drama.cover,
                       fit: BoxFit.cover,
                       errorWidget: (context, url, error) =>
-                          Container(color: Colors.grey[200]),
+                          Container(color: c.placeholder),
                     ),
                     Positioned(
                       bottom: 6,
@@ -108,10 +110,10 @@ class HomeDramaCard extends StatelessWidget {
               drama.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1D1D1F),
+                color: c.text,
               ),
             ),
             const SizedBox(height: 2),
@@ -119,7 +121,7 @@ class HomeDramaCard extends StatelessWidget {
               drama.subTitle ?? '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF999999)),
+              style: TextStyle(fontSize: 11, color: c.secondary),
             ),
           ],
         ),

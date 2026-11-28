@@ -54,6 +54,8 @@
 	<true/>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>需要访问网络以获取短剧内容</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>选择照片作为账号头像，或在问题反馈里附上截图</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

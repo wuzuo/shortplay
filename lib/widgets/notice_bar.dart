@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
 
 import '../services/api_client.dart';
 import '../services/device_profile.dart';
+import '../theme/app_colors.dart';
 
 /// 顶部滚动公告栏：拉取 /notice 列表，多条时纵向轮播切换。
 /// 加载失败或为空时整体隐藏（占位高度 0），不打扰布局。
@@ -62,7 +64,11 @@ class _NoticeBarState extends State<NoticeBar> {
           DeviceProfile.isTv ? 32 : 8, 8, DeviceProfile.isTv ? 32 : 8, 0),
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: DeviceProfile.isTv ? Colors.white : const Color(0xFFFFF6F0),
+        color: DeviceProfile.isTv
+            ? Colors.white
+            : (AppColors.of(context).isDark
+                ? const Color(0xFF2E2118)
+                : const Color(0xFFFFF6F0)),
         border: DeviceProfile.isTv
             ? Border.all(color: const Color(0xFFE6E9EF))
             : null,
@@ -70,8 +76,8 @@ class _NoticeBarState extends State<NoticeBar> {
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.campaign_rounded,
+          AppIcon(
+            'megaphone',
             size: 18,
             color: DeviceProfile.isTv
                 ? const Color(0xFF747B88)

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
 import 'package:flutter/services.dart';
 
 import 'tv_tap.dart';
@@ -144,17 +145,11 @@ class TvSearchKeyboardState extends State<TvSearchKeyboard> {
           const SizedBox(height: 4),
           Row(
             children: [
-              Expanded(
-                  child: _action(
-                      0, '删除', Icons.backspace_outlined, widget.onDelete)),
+              Expanded(child: _action(0, '删除', 'backspace', widget.onDelete)),
               const SizedBox(width: 8),
-              Expanded(
-                  child: _action(
-                      1, '清空', Icons.restart_alt_rounded, widget.onClear)),
+              Expanded(child: _action(1, '清空', 'refresh', widget.onClear)),
               const SizedBox(width: 8),
-              Expanded(
-                  child:
-                      _action(2, '搜索', Icons.search_rounded, widget.onSearch)),
+              Expanded(child: _action(2, '搜索', 'search', widget.onSearch)),
             ],
           ),
         ],
@@ -189,7 +184,7 @@ class TvSearchKeyboardState extends State<TvSearchKeyboard> {
         ),
       );
 
-  Widget _action(int index, String label, IconData icon, VoidCallback onTap) =>
+  Widget _action(int index, String label, String icon, VoidCallback onTap) =>
       TvTap(
         key: ValueKey('tv-keyboard-$index'),
         focusNode: _actions[index],
@@ -206,7 +201,7 @@ class TvSearchKeyboardState extends State<TvSearchKeyboard> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 17),
+              AppIcon(icon, size: 17),
               const SizedBox(width: 5),
               Text(label, style: const TextStyle(fontSize: 13)),
             ],

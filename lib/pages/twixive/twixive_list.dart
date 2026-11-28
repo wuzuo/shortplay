@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/empty_state.dart';
 
 import '../../models/twixive.dart';
 import '../../services/api_client.dart';
 import '../../services/liked_video_store.dart';
+import '../../theme/app_colors.dart';
 import '../../widgets/twixive_cards.dart';
 import 'twixive_home_page.dart';
 import '../player_page.dart';
@@ -147,6 +149,7 @@ class _TwixiveListState extends State<TwixiveList>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    final c = AppColors.of(context);
     return RefreshIndicator(
       color: const Color(0xFFFF2442),
       onRefresh: () => _load(reset: true),
@@ -171,7 +174,7 @@ class _TwixiveListState extends State<TwixiveList>
                         label: Text(days == 1 ? '24 小时' : '$days 日'),
                         selected: _days == days,
                         showCheckmark: false,
-                        selectedColor: const Color(0xFFFFE9ED),
+                        selectedColor: c.accentSoft,
                         side: BorderSide.none,
                         onSelected: (_) {
                           if (_days == days) return;
@@ -235,8 +238,7 @@ class _TwixiveListState extends State<TwixiveList>
                           ? Column(children: [
                               Text(_error!,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                      color: Color(0xFF777D87))),
+                                  style: TextStyle(color: c.secondary)),
                               const SizedBox(height: 8),
                               TextButton(
                                   onPressed: () => _load(
@@ -244,19 +246,17 @@ class _TwixiveListState extends State<TwixiveList>
                                   child: const Text('重新加载'))
                             ])
                           : _videos.isEmpty && _users.isEmpty
-                              ? Text(
-                                  widget.likedOnly
+                              ? EmptyState(
+                                  caption: widget.likedOnly
                                       ? '还没有喜欢的视频，在播放页点爱心即可加入'
-                                      : '暂无内容，下拉刷新试试',
-                                  style: TextStyle(color: Color(0xFF90949B)))
+                                      : '暂无内容，下拉刷新试试')
                               : _hasMore
                                   ? TextButton(
                                       onPressed: _load,
                                       child: const Text('加载更多'))
-                                  : const Text('已经到底了',
+                                  : Text('已经到底了',
                                       style: TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFFA0A4AD)))),
+                                          fontSize: 12, color: c.muted))),
             )),
           ],
         );
