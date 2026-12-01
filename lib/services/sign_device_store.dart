@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
+import 'server_clock.dart';
 import 'sign_native.dart';
 
 /// 签名 v2 的设备身份：设备 ID + 设备密钥（服务端注册时下发）。
@@ -31,7 +32,7 @@ class SignDevice {
 
 /// 管理签名 v2 的设备身份：本地没有就去 api 注册一个。
 ///
-/// - 注册只同时进行一次，失败后 5 分钟内不再重试（这段时间用 v1 签名）。
+/// - 注册只同时进行一次，失败后 5 分钟内不再重试（这段时间的请求不签名，会被服务端拒绝）。
 /// - 注册先走 https，失败再退回 http：设备密钥不是用户凭证，但能加密就加密；
 ///   api 其他请求仍走 http，避免老设备不信任新证书链导致整个 App 用不了。
 /// - 服务端说设备无效（40102）时调用 [invalidate]，下次请求重新注册。
@@ -47,9 +48,9 @@ class SignDeviceStore {
   Future<SignDevice?>? _pending;
   DateTime? _failedAt;
 
-  /// 拿到设备身份；没有就注册。注册失败返回 null（调用方改用 v1）
+  /// 拿到设备身份；没有就注册。注册失败返回 null（调用方不签名）
   Future<SignDevice?> ensure() {
-    if (!SignNative.instance.supportsV2) return Future.value();
+    if (!SignNative.instance.available) return Future.value();
     final device = _device;
     if (device != null) return Future.value(device);
     return _pending ??= _loadOrRegister().whenComplete(() => _pending = null);
@@ -118,25 +119,41 @@ class SignDeviceStore {
     ));
     try {
       for (final uri in candidates) {
-        final sign = SignNative.instance.sign2(
-          deviceIdHex: '',
-          deviceKeyHex: '',
-          method: 'POST',
-          path: ApiConfig.deviceKey,
-          query: '',
-          body: body,
-        );
-        if (sign == null) return null;
-        try {
-          final res = await dio.postUri<String>(uri,
-              data: body, options: Options(headers: {'X-Dusa': sign}));
-          final json = jsonDecode(res.data ?? '');
-          if (json is Map && json['code'] == 0) {
-            final device = SignDevice.tryParse(json['data']);
-            if (device != null) return device;
+        // 每个地址最多试两次：第一次失败时如果发现手机时间和服务器差得多，校正后再试一次
+        for (var attempt = 0; attempt < 2; attempt++) {
+          final both = SignNative.instance.sign3(
+            deviceIdHex: '',
+            deviceKeyHex: '',
+            method: 'POST',
+            path: ApiConfig.deviceKey,
+            query: '',
+            body: body,
+            ts: ServerClock.nowSeconds(),
+          );
+          if (both == null) return null;
+          try {
+            final res = await dio.postUri<String>(uri,
+                data: body,
+                options: Options(headers: {
+                  'X-Dusa': both.dusa,
+                  'X-Peus': both.peus,
+                }));
+            ServerClock.observe(res.headers.value('date'));
+            final json = jsonDecode(res.data ?? '');
+            if (json is Map && json['code'] == 0) {
+              final device = SignDevice.tryParse(json['data']);
+              if (device != null) return device;
+            }
+            break;
+          } on DioException catch (error) {
+            debugPrint('注册签名设备失败（$uri）: $error');
+            final clockChanged =
+                ServerClock.observe(error.response?.headers.value('date'));
+            if (!clockChanged) break;
+          } catch (error) {
+            debugPrint('注册签名设备失败（$uri）: $error');
+            break;
           }
-        } catch (error) {
-          debugPrint('注册签名设备失败（$uri）: $error');
         }
       }
       return null;

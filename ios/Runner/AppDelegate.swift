@@ -12,8 +12,7 @@ class MainFlutterViewController: FlutterViewController {
   }
 }
 
-@_used private let _forceWeeouSign: @convention(c) (UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?, Int32, UnsafeMutablePointer<CChar>?) -> Int32 = weeou_sign
-@_used private let _forceWeeouSign2: @convention(c) (UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?, Int32, UnsafeMutablePointer<CChar>?) -> Int32 = weeou_sign2
+@_used private let _forceWeeouSign3: @convention(c) (UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?, UnsafePointer<CChar>?, Int32, UnsafeMutablePointer<CChar>?, Int32, Int64) -> Int32 = weeou_sign3
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {

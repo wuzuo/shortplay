@@ -16,12 +16,12 @@ Pod::Spec.new do |s|
     'OTHER_LDFLAGS' => '-ObjC -all_load'
   }
   s.ios.user_target_xcconfig = {
-    'OTHER_LDFLAGS' => '-ObjC -all_load -Wl,-exported_symbol,_weeou_sign -Wl,-exported_symbol,_weeou_sign2',
+    'OTHER_LDFLAGS' => '-ObjC -all_load -Wl,-exported_symbol,_weeou_sign3',
     'STRIP_INSTALLED_PRODUCT' => 'NO'
   }
   # macOS 不限制导出符号：Xcode 的 Debug 构建把 app 主体放进
   # *.debug.dylib，导出白名单会把它的入口函数也隐藏掉，启动即崩溃。
-  # 不加白名单时 weeou_sign 本来就是全局可见的，dlsym 能找到。
+  # 不加白名单时 weeou_sign3 本来就是全局可见的，dlsym 能找到。
   s.osx.user_target_xcconfig = {
     'OTHER_LDFLAGS' => '-ObjC -all_load',
     'STRIP_INSTALLED_PRODUCT' => 'NO'

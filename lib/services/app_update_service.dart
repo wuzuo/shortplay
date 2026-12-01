@@ -24,6 +24,12 @@ class AppUpdateService extends ChangeNotifier {
 
   AppUpdate? get requiredUpdate => _requiredUpdate;
 
+  /// 最近一次检查发现的新版本（含非强制更新），没有新版本时为 null。
+  /// 启动和回到前台时自动检查（见 AppUpdateGate），用于「我的」上的小红点。
+  AppUpdate? _availableUpdate;
+
+  AppUpdate? get availableUpdate => _availableUpdate;
+
   bool get isSupported =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -48,6 +54,7 @@ class AppUpdateService extends ChangeNotifier {
         device: device, version: version, cancelToken: cancelToken);
     if (cancelToken?.isCancelled == true) return null;
     _requiredUpdate = update?.isRequired == true ? update : null;
+    _availableUpdate = update;
     notifyListeners();
     return update;
   }

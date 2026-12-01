@@ -3,15 +3,11 @@
 // Native crypto core — exposes C functions to Swift via bridging header.
 #include "crypto_stream.h"
 
-// API signing native library — declare so linker retains the symbol.
-int weeou_sign(const char *method, const char *path,
-               const char *query, const char *body, int body_len,
-               char *out_buf);
-// 签名 v2（设备绑定）：device_id_hex 为空时生成注册请求的签名
-int weeou_sign2(const char *device_id_hex, const char *device_key_hex,
+// 签名原生库：只导出 weeou_sign3（一次生成 X-Dusa 和 X-Peus），声明后链接器才会保留这个符号
+int weeou_sign3(const char *device_id_hex, const char *device_key_hex,
                 const char *method, const char *path,
                 const char *query, const char *body, int body_len,
-                char *out_buf);
+                char *out_buf, int out_len, long long ts);
 
 // iOS-specific bridge entry point (registers HTTP callbacks into the C core).
 #include <stdint.h>

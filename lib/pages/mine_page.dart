@@ -361,14 +361,25 @@ class _MinePageState extends State<MinePage> {
                         onTap: _chooseThemeMode,
                       ),
                     ),
-                  FutureBuilder<String>(
-                    future: _appVersion,
-                    builder: (_, snapshot) => _SettingsRow(
-                      last: true,
-                      icon: 'o_refresh',
-                      title: _checking ? '正在检查更新…' : '检查更新',
-                      value: snapshot.hasData ? '当前 ${snapshot.data}' : null,
-                      onTap: _checking ? null : _checkForUpdates,
+                  ListenableBuilder(
+                    listenable: _updates,
+                    builder: (_, __) => FutureBuilder<String>(
+                      future: _appVersion,
+                      builder: (_, snapshot) {
+                        final available = _updates.availableUpdate;
+                        return _SettingsRow(
+                          last: true,
+                          icon: 'o_refresh',
+                          title: _checking ? '正在检查更新…' : '检查更新',
+                          value: available != null
+                              ? '新版本 ${available.version}'
+                              : snapshot.hasData
+                                  ? '当前 ${snapshot.data}'
+                                  : null,
+                          dot: available != null,
+                          onTap: _checking ? null : _checkForUpdates,
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -515,7 +526,11 @@ class _SettingsRow extends StatelessWidget {
     this.value,
     this.onTap,
     this.last = false,
+    this.dot = false,
   });
+
+  /// 值前面显示一个小红点（比如有新版本）
+  final bool dot;
 
   /// assets/icons/app/ 里的细线图标名（o_ 开头）
   final String icon;
@@ -555,6 +570,13 @@ class _SettingsRow extends StatelessWidget {
                         style: TextStyle(
                             fontSize: 15.5, color: AppColors.of(context).text)),
                   ),
+                  if (dot)
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                          color: Color(0xFFFF2442), shape: BoxShape.circle),
+                    ),
                   if (value != null)
                     Padding(
                       padding: const EdgeInsets.only(left: 8, right: 4),

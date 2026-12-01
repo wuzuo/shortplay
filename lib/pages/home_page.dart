@@ -217,7 +217,7 @@ class _HomePageState extends State<HomePage> {
                       _navItem('home', '首页'),
                       _navItem('history', '历史'),
                       _navItem('plaza', '广场', unreadBadge: true),
-                      _navItem('person', '我的'),
+                      _navItem('person', '我的', updateBadge: true),
                     ],
                   ),
                 ),
@@ -228,10 +228,12 @@ class _HomePageState extends State<HomePage> {
 
   /// 底部导航图标（统一风格的实心图标，没选中浅灰、选中品牌红）
   BottomNavigationBarItem _navItem(String icon, String label,
-      {bool unreadBadge = false}) {
+      {bool unreadBadge = false, bool updateBadge = false}) {
     Widget build(Color color) {
       final child = AppIcon(icon, size: 26, color: color);
-      return unreadBadge ? _withUnreadBadge(child) : child;
+      if (unreadBadge) return _withUnreadBadge(child);
+      if (updateBadge) return _withUpdateDot(child);
+      return child;
     }
 
     return BottomNavigationBarItem(
@@ -250,6 +252,22 @@ class _HomePageState extends State<HomePage> {
       builder: (_, count, child) => Badge(
         isLabelVisible: count > 0,
         label: Text(count > 99 ? '99+' : '$count'),
+        backgroundColor: const Color(0xFFFF2442),
+        child: child,
+      ),
+      child: icon,
+    );
+  }
+
+  /// 「我的」图标上的新版本小红点（不带数字）
+  Widget _withUpdateDot(Widget icon) {
+    final updates = widget.appUpdateService;
+    if (updates == null) return icon;
+    return ListenableBuilder(
+      listenable: updates,
+      builder: (_, child) => Badge(
+        isLabelVisible: updates.availableUpdate != null,
+        smallSize: 8,
         backgroundColor: const Color(0xFFFF2442),
         child: child,
       ),
@@ -306,7 +324,10 @@ class _HomePageState extends State<HomePage> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        AppIcon(icons[index], color: color, size: 21),
+                        index == 3
+                            ? _withUpdateDot(
+                                AppIcon(icons[index], color: color, size: 21))
+                            : AppIcon(icons[index], color: color, size: 21),
                         const SizedBox(width: 8),
                         Text(labels[index],
                             style: TextStyle(

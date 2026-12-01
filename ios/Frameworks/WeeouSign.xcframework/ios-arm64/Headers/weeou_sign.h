@@ -5,16 +5,11 @@
 extern "C" {
 #endif
 
-/* v1：所有设备共用一把密钥（兼容旧服务端） */
-int weeou_sign(const char *method, const char *path,
-               const char *query, const char *body, int body_len,
-               char *out_buf);
-
-/* v2：设备绑定。device_id_hex 为空时生成注册请求的签名；out_buf 至少 64 字节 */
-int weeou_sign2(const char *device_id_hex, const char *device_key_hex,
+/* v2 + 第二签名头：一次生成两个头，写成 "X-Dusa\nX-Peus"；out_len 至少 160；ts<=0 时用本机时间 */
+int weeou_sign3(const char *device_id_hex, const char *device_key_hex,
                 const char *method, const char *path,
                 const char *query, const char *body, int body_len,
-                char *out_buf);
+                char *out_buf, int out_len, long long ts);
 
 #ifdef __cplusplus
 }
