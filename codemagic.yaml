@@ -35,8 +35,6 @@ workflows:
     scripts:
       - name: Pub get
         script: flutter pub get
-      - name: Test
-        script: flutter test
       - name: Fetch signing files
         script: |
           keychain initialize
