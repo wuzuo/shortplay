@@ -10,6 +10,9 @@ import 'plaza_widgets.dart';
 
 /// 广场里的一条帖子：左边头像；右边名字 + 类型、正文、剧卡片、
 /// 底部一行「时间 · 赞 · 评论」，最下面是最近几条评论。
+/// 广场列表每个帖子下最多显示的评论条数
+const _maxPreviewComments = 2;
+
 class MomentItem extends StatelessWidget {
   const MomentItem({
     super.key,
@@ -32,10 +35,6 @@ class MomentItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = switch (post.type) {
-      PlazaPostType.recommend => '',
-      PlazaPostType.feedback => post.title,
-    };
     final colors = AppColors.of(context);
     return Material(
       color: colors.surface,
@@ -51,17 +50,8 @@ class MomentItem extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _header(colors),
-                    if (title.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(title,
-                          style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w600,
-                              height: 1.45,
-                              color: colors.text)),
-                    ],
                     if (post.content.isNotEmpty) ...[
-                      SizedBox(height: title.isEmpty ? 6 : 3),
+                      const SizedBox(height: 6),
                       EmojiText(post.content,
                           maxLines: 5,
                           style: TextStyle(
@@ -108,6 +98,10 @@ class MomentItem extends StatelessWidget {
             style: TextStyle(
                 fontSize: 15, fontWeight: FontWeight.w600, color: colors.text)),
       ),
+      if (post.author.official) ...[
+        const SizedBox(width: 4),
+        const PlazaOfficialBadge(),
+      ],
       const SizedBox(width: 8),
       if (post.pinned) const _Tag('置顶', color: plazaAccent),
       if (post.featured) const _Tag('精选', color: Color(0xFFFF8A00)),
@@ -130,7 +124,9 @@ class MomentItem extends StatelessWidget {
       height: 32,
       child: Row(children: [
         Expanded(
-          child: Text(plazaTimeLabel(post.createdAt),
+          child: Text(plazaPostMeta(post),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 12.5, color: colors.secondary)),
         ),
         if (canInteract)
@@ -155,7 +151,9 @@ class MomentItem extends StatelessWidget {
 
   /// 浅灰底的最近评论
   Widget _comments(AppColors colors) {
-    final more = post.commentCount - post.previewComments.length;
+    // 列表里最多显示两条，其余点进详情查看
+    final shown = post.previewComments.take(_maxPreviewComments).toList();
+    final more = post.commentCount - shown.length;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 6),
@@ -164,7 +162,7 @@ class MomentItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final c in post.previewComments) _commentLine(c, colors),
+        for (final c in shown) _commentLine(c, colors),
         if (more > 0)
           InkWell(
             onTap: onOpen,
@@ -192,10 +190,12 @@ class MomentItem extends StatelessWidget {
           TextSpan(children: [
             TextSpan(text: c.author.name, style: name),
             if (c.author.official)
-              const TextSpan(
-                  text: '（官方）',
-                  style: TextStyle(
-                      color: plazaAccent, fontWeight: FontWeight.w600)),
+              const WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 3),
+                    child: PlazaOfficialBadge(size: 13),
+                  )),
             if (c.replyTo != null) ...[
               TextSpan(text: ' 回复 ', style: TextStyle(color: colors.secondary)),
               TextSpan(text: c.replyTo, style: name),

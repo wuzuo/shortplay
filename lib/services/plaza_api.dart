@@ -173,18 +173,16 @@ class PlazaApi {
   /// 发帖。问题帖自动带上设备信息（只给后台看）。
   Future<PlazaPost> create({
     required PlazaPostType type,
-    String title = '',
     required String content,
     PlazaDrama? drama,
     List<String> images = const [],
   }) async {
     final body = <String, dynamic>{
       'type': type.value,
-      'title': title.trim(),
       'content': content.trim(),
       if (drama != null) 'drama': drama.toJson(),
       if (images.isNotEmpty) 'images': images,
-      if (type == PlazaPostType.feedback) 'device': await deviceInfo(),
+      'device': await deviceInfo(),
     };
     final post = _post(await account.authorizedPost(ApiConfig.plazaPost, body));
     revision.value++;
@@ -195,6 +193,7 @@ class PlazaApi {
         'platform': defaultTargetPlatform.name,
         'appVersion': await loadAppVersion(),
         'tvMode': DeviceProfile.isTv ? '电视' : '否',
+        ...await DeviceProfile.brand(),
       };
 
   Future<void> delete(int id) async {

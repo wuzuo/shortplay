@@ -28,9 +28,13 @@ class PostDetailPage extends StatefulWidget {
     required this.apiClient,
     this.initial,
     this.downloadService,
+    this.highlightCommentId = 0,
   });
 
   final int postId;
+
+  /// 从消息进来时要定位并高亮的评论；0 表示不定位
+  final int highlightCommentId;
   final PlazaPost? initial;
   final ApiClient apiClient;
   final DownloadService? downloadService;
@@ -54,10 +58,21 @@ class _PostDetailPageState extends State<PostDetailPage> {
   final _inputFocus = FocusNode();
   PlazaComment? _replyTo;
 
+  /// 正在高亮的评论（定位完成后约 2 秒取消高亮）
+  int? _highlightId;
+  bool _revealed = false;
+
+  /// 定位期间临时让列表把所有评论都排好版，这样才能滚到还没出现的评论
+  bool _layoutAll = false;
+  final _highlightKey = GlobalKey();
+  Future<void>? _commentsInFlight;
+  Timer? _highlightTimer;
+
   @override
   void initState() {
     super.initState();
     _post = widget.initial;
+    if (widget.highlightCommentId > 0) _highlightId = widget.highlightCommentId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_refresh());
     });
@@ -65,6 +80,7 @@ class _PostDetailPageState extends State<PostDetailPage> {
 
   @override
   void dispose() {
+    _highlightTimer?.cancel();
     _input.dispose();
     _inputFocus.dispose();
     super.dispose();
@@ -81,11 +97,48 @@ class _PostDetailPageState extends State<PostDetailPage> {
       return;
     }
     await _loadComments(1);
+    await _revealHighlight();
   }
 
-  Future<void> _loadComments(int page) async {
+  /// 同一时间只加载一页；正在加载时返回进行中的那次
+  Future<void> _loadComments(int page) => _commentsInFlight ??=
+      _fetchComments(page).whenComplete(() => _commentsInFlight = null);
+
+  /// 滚到消息对应的评论并高亮；评论可能不在第一页，往后翻页找（最多 10 页）
+  Future<void> _revealHighlight() async {
+    final id = _highlightId;
+    if (id == null || _revealed) return;
+    _revealed = true;
+    bool found() => _comments.any((c) => c.id == id);
+    for (var i = 0; i < 10 && !found() && _moreComments; i++) {
+      await _loadComments(_commentPage + 1);
+      if (!mounted) return;
+    }
+    if (!found()) {
+      setState(() => _highlightId = null);
+      showAppNotice(context, message: '这条评论已被删除或暂时不可见');
+      return;
+    }
+    setState(() => _layoutAll = true);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted) return;
+    final target = _highlightKey.currentContext;
+    if (target != null && target.mounted) {
+      await Scrollable.ensureVisible(target,
+          alignment: 0.3,
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic);
+    }
+    if (!mounted) return;
+    setState(() => _layoutAll = false);
+    _highlightTimer = Timer(const Duration(milliseconds: 2200), () {
+      if (mounted) setState(() => _highlightId = null);
+    });
+  }
+
+  Future<void> _fetchComments(int page) async {
     final plaza = AppServicesScope.maybeOf(context)?.plaza;
-    if (plaza == null || _loadingComments) return;
+    if (plaza == null) return;
     setState(() => _loadingComments = true);
     try {
       final result = await plaza.comments(widget.postId,
@@ -323,6 +376,8 @@ class _PostDetailPageState extends State<PostDetailPage> {
                   onRefresh: _refresh,
                   child: ListView(
                     padding: const EdgeInsets.only(bottom: 16),
+                    // 定位评论时把屏幕外的评论也排好版，平时用默认值
+                    cacheExtent: _layoutAll ? 100000 : null,
                     children: [
                       _header(post),
                       Divider(height: 1, thickness: 8, color: _colors.canvas),
@@ -352,9 +407,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
   }
 
   Widget _header(PlazaPost post) {
-    final title = post.type == PlazaPostType.recommend
-        ? '推荐《${post.drama?.name ?? ''}》'
-        : post.title;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -364,10 +416,20 @@ class _PostDetailPageState extends State<PostDetailPage> {
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(post.author.name,
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w600)),
-              Text(plazaTimeLabel(post.createdAt),
+              Row(children: [
+                Flexible(
+                  child: Text(post.author.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w600)),
+                ),
+                if (post.author.official) ...[
+                  const SizedBox(width: 4),
+                  const PlazaOfficialBadge(size: 16),
+                ],
+              ]),
+              Text(plazaPostMeta(post),
                   style: TextStyle(fontSize: 12, color: _colors.muted)),
             ]),
           ),
@@ -386,10 +448,6 @@ class _PostDetailPageState extends State<PostDetailPage> {
           if (post.reviewState == 'hidden')
             PlazaTag('已被隐藏', color: _colors.secondary),
         ]),
-        const SizedBox(height: 6),
-        Text(title,
-            style: const TextStyle(
-                fontSize: 19, fontWeight: FontWeight.w700, height: 1.35)),
         if (post.content.isNotEmpty) ...[
           const SizedBox(height: 8),
           hasEmoji(post.content)
@@ -449,51 +507,59 @@ class _PostDetailPageState extends State<PostDetailPage> {
       );
 
   Widget _commentTile(PlazaComment c) {
-    return InkWell(
-      onTap: () => _commentMenu(c),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          PlazaAvatar(author: c.author, size: 32),
-          const SizedBox(width: 10),
-          Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(
-                  child: Text(c.author.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: c.author.official
-                              ? plazaAccent
-                              : _colors.secondary)),
-                ),
-                if (c.author.official) ...[
-                  const SizedBox(width: 4),
-                  const PlazaTag('官方'),
-                ],
-                if (c.pending) const PlazaTag('审核中', color: Color(0xFFFF8A00)),
-              ]),
-              const SizedBox(height: 4),
-              Text.rich(
-                  TextSpan(children: [
-                    if (c.replyTo != null)
-                      TextSpan(
-                          text: '回复 ${c.replyTo}：',
-                          style: TextStyle(color: _colors.secondary)),
-                    ...emojiSpans(c.content, size: 20),
+    final target = c.id == widget.highlightCommentId;
+    return AnimatedContainer(
+      key: target ? _highlightKey : null,
+      duration: const Duration(milliseconds: 600),
+      color: c.id == _highlightId ? _colors.accentSoft : Colors.transparent,
+      child: InkWell(
+        onTap: () => _commentMenu(c),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            PlazaAvatar(author: c.author, size: 32),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Flexible(
+                        child: Text(c.author.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: c.author.official
+                                    ? plazaAccent
+                                    : _colors.secondary)),
+                      ),
+                      if (c.author.official) ...[
+                        const SizedBox(width: 4),
+                        const PlazaOfficialBadge(size: 14),
+                      ],
+                      if (c.pending)
+                        const PlazaTag('审核中', color: Color(0xFFFF8A00)),
+                    ]),
+                    const SizedBox(height: 4),
+                    Text.rich(
+                        TextSpan(children: [
+                          if (c.replyTo != null)
+                            TextSpan(
+                                text: '回复 ${c.replyTo}：',
+                                style: TextStyle(color: _colors.secondary)),
+                          ...emojiSpans(c.content, size: 20),
+                        ]),
+                        style: TextStyle(
+                            fontSize: 14, height: 1.5, color: _colors.text)),
+                    const SizedBox(height: 4),
+                    Text(plazaTimeLabel(c.createdAt),
+                        style: TextStyle(fontSize: 11, color: _colors.muted)),
                   ]),
-                  style: TextStyle(
-                      fontSize: 14, height: 1.5, color: _colors.text)),
-              const SizedBox(height: 4),
-              Text(plazaTimeLabel(c.createdAt),
-                  style: TextStyle(fontSize: 11, color: _colors.muted)),
-            ]),
-          ),
-        ]),
+            ),
+          ]),
+        ),
       ),
     );
   }

@@ -26,7 +26,6 @@ class ComposePostPage extends StatefulWidget {
 class _ComposePostPageState extends State<ComposePostPage> {
   AppColors get _colors => AppColors.of(context);
 
-  final _title = TextEditingController();
   final _content = TextEditingController();
   bool _busy = false;
   String? _error;
@@ -72,20 +71,17 @@ class _ComposePostPageState extends State<ComposePostPage> {
 
   @override
   void dispose() {
-    _title.dispose();
     _content.dispose();
     super.dispose();
   }
 
   String? _validate() {
-    final title = _title.text.trim().characters.length;
     final content = _content.text.trim().characters.length;
     switch (_type) {
       case PlazaPostType.recommend:
         if (widget.drama == null) return '请从剧的详情页推荐';
         if (content < 10) return '推荐理由至少 10 个字';
       case PlazaPostType.feedback:
-        if (title < 4) return '标题至少 4 个字';
         if (content < 10) return '问题描述至少 10 个字，写清楚在哪个页面、做了什么、出现了什么';
     }
     return null;
@@ -118,7 +114,6 @@ class _ComposePostPageState extends State<ComposePostPage> {
       if (mounted) setState(() => _progress = null);
       final post = await plaza.create(
         type: _type,
-        title: _title.text,
         content: _content.text,
         drama: widget.drama,
         images: urls,
@@ -142,22 +137,9 @@ class _ComposePostPageState extends State<ComposePostPage> {
 
   @override
   Widget build(BuildContext context) {
-    final (pageTitle, titleLabel, contentLabel, contentHint, maxContent) =
-        switch (_type) {
-      PlazaPostType.recommend => (
-          '推荐好剧',
-          '',
-          '推荐理由',
-          '说说这部剧哪里好看，至少 10 个字',
-          500
-        ),
-      PlazaPostType.feedback => (
-          '反馈问题',
-          '标题',
-          '问题描述',
-          '在哪个页面、做了什么、出现了什么问题',
-          1000
-        ),
+    final (pageTitle, contentLabel, contentHint, maxContent) = switch (_type) {
+      PlazaPostType.recommend => ('推荐好剧', '推荐理由', '说说这部剧哪里好看，至少 10 个字', 500),
+      PlazaPostType.feedback => ('反馈问题', '问题描述', '在哪个页面、做了什么、出现了什么问题', 1000),
     };
     final c = _colors;
     final feedback = _type == PlazaPostType.feedback;
@@ -209,7 +191,7 @@ class _ComposePostPageState extends State<ComposePostPage> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     child: PlazaDramaCard(drama: widget.drama!),
                   ),
-                // 标题、正文、截图放在同一块浅色底里
+                // 正文、截图放在同一块浅色底里
                 Container(
                   margin: const EdgeInsets.only(top: 12),
                   color: c.surface,
@@ -217,30 +199,9 @@ class _ComposePostPageState extends State<ComposePostPage> {
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (titleLabel.isNotEmpty) ...[
-                          TextField(
-                            controller: _title,
-                            autofocus: true,
-                            maxLength: 40,
-                            style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
-                                color: c.text),
-                            decoration: InputDecoration(
-                              hintText: '$titleLabel（4–40 字）',
-                              hintStyle: TextStyle(
-                                  color: c.muted, fontWeight: FontWeight.w400),
-                              counterText: '',
-                              border: InputBorder.none,
-                              contentPadding:
-                                  const EdgeInsets.symmetric(vertical: 14),
-                            ),
-                          ),
-                          Divider(height: 0.5, thickness: 0.5, color: c.stroke),
-                        ],
                         TextField(
                           controller: _content,
-                          autofocus: titleLabel.isEmpty,
+                          autofocus: true,
                           minLines: 6,
                           maxLines: 14,
                           maxLength: maxContent,
@@ -282,7 +243,8 @@ class _ComposePostPageState extends State<ComposePostPage> {
                                     color: kDangerRed, fontSize: 13)),
                           ),
                         if (feedback)
-                          Text('会自动附带系统和 App 版本，只有管理员能看到。截图所有人可见，注意别带上个人信息。',
+                          Text(
+                              '帖子会显示手机品牌（如「来自小米」）；系统和 App 版本只有管理员能看到。截图所有人可见，注意别带上个人信息。',
                               style: TextStyle(
                                   fontSize: 12.5,
                                   height: 1.5,

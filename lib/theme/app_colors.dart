@@ -186,6 +186,14 @@ ThemeData buildAppTheme({required bool dark}) {
       closeButtonIconBuilder: (_) => const AppIcon('close', size: 22),
     ),
     iconTheme: IconThemeData(color: c.icon),
+    // 安卓用淡入转场，避免预测性返回在 OPPO 等系统手势下侧滑后界面假死
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     appBarTheme: AppBarTheme(
       backgroundColor: c.surface,
       foregroundColor: c.text,

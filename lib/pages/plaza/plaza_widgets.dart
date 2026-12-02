@@ -299,3 +299,66 @@ class _PlazaImageViewerState extends State<PlazaImageViewer> {
     );
   }
 }
+
+/// 官方认证标：品牌红的花瓣形徽章 + 白色对勾，跟在官方账号名字后面
+class PlazaOfficialBadge extends StatelessWidget {
+  const PlazaOfficialBadge({super.key, this.size = 15});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: '官方认证',
+        child: SizedBox.square(
+            dimension: size,
+            child: const CustomPaint(painter: _OfficialBadgePainter())),
+      );
+}
+
+class _OfficialBadgePainter extends CustomPainter {
+  const _OfficialBadgePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.shortestSide;
+    final center = Offset(s / 2, s / 2);
+    // 十二瓣的圆润花边：半径随角度轻微起伏
+    final seal = Path();
+    const steps = 120;
+    for (var i = 0; i <= steps; i++) {
+      final t = i / steps * 2 * math.pi;
+      final r = s / 2 * (0.92 + 0.08 * math.cos(12 * t));
+      final p = center + Offset(math.cos(t) * r, math.sin(t) * r);
+      i == 0 ? seal.moveTo(p.dx, p.dy) : seal.lineTo(p.dx, p.dy);
+    }
+    seal.close();
+    canvas.drawPath(
+        seal,
+        Paint()
+          ..shader = const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFF5A6E), plazaAccent],
+          ).createShader(Offset.zero & Size.square(s)));
+    final check = Path()
+      ..moveTo(s * 0.29, s * 0.51)
+      ..lineTo(s * 0.44, s * 0.66)
+      ..lineTo(s * 0.72, s * 0.37);
+    canvas.drawPath(
+        check,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = s * 0.12
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round);
+  }
+
+  @override
+  bool shouldRepaint(_OfficialBadgePainter oldDelegate) => false;
+}
+
+/// 帖子时间后面的「来自 小米」
+String plazaPostMeta(PlazaPost post) => post.device.isEmpty
+    ? plazaTimeLabel(post.createdAt)
+    : '${plazaTimeLabel(post.createdAt)} · 来自${post.device}';

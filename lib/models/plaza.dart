@@ -104,6 +104,7 @@ class PlazaPost {
     this.reviewState = '',
     this.likers = const [],
     this.previewComments = const [],
+    this.device = '',
   });
 
   final int id;
@@ -134,8 +135,11 @@ class PlazaPost {
   /// 朋友圈样式：点赞的人（最多 20 个）
   final List<PlazaAuthor> likers;
 
-  /// 朋友圈样式：最近几条评论（最多 5 条）
+  /// 朋友圈样式：最近几条评论（最多 2 条）
   final List<PlazaComment> previewComments;
+
+  /// 发帖设备的品牌，如「小米」「iPhone」；旧帖子可能为空
+  final String device;
 
   String get statusLabel => type != PlazaPostType.feedback
       ? ''
@@ -166,6 +170,7 @@ class PlazaPost {
           .take(4)
           .toList(),
       status: raw['status']?.toString() ?? '',
+      device: raw['device']?.toString() ?? '',
       pinned: raw['pinned'] == true,
       featured: raw['featured'] == true,
       likeCount: (raw['likeCount'] as num?)?.toInt() ?? 0,
@@ -229,6 +234,7 @@ class PlazaNotification {
     required this.postId,
     required this.postText,
     required this.createdAt,
+    this.commentId = 0,
     this.postDeleted = false,
     this.detail = '',
     this.read = false,
@@ -240,6 +246,9 @@ class PlazaNotification {
   final String kind;
   final PlazaAuthor actor;
   final int postId;
+
+  /// 评论、回复、官方回复对应的评论 id（点赞、状态变化为 0）
+  final int commentId;
 
   /// 帖子的标题或摘要
   final String postText;
@@ -267,6 +276,7 @@ class PlazaNotification {
       kind: raw['kind']?.toString() ?? '',
       actor: PlazaAuthor.fromJson(raw['actor']),
       postId: (raw['postId'] as num?)?.toInt() ?? 0,
+      commentId: (raw['commentId'] as num?)?.toInt() ?? 0,
       postText: raw['postText']?.toString() ?? '',
       postDeleted: raw['postDeleted'] == true,
       detail: raw['detail']?.toString() ?? '',

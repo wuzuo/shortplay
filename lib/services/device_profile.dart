@@ -41,6 +41,18 @@ class DeviceProfile {
   static bool _listeningRemote = false;
   static int _arrowPresses = 0;
 
+  /// 安卓手机品牌和型号（如 Xiaomi / Mi 10）；其他平台或读取失败时为空
+  static Future<Map<String, String>> brand() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return const {};
+    try {
+      final raw = await _channel.invokeMapMethod<String, String>('brand');
+      return raw ?? const {};
+    } catch (e) {
+      debugPrint('读取手机品牌失败: $e');
+      return const {};
+    }
+  }
+
   static Future<void> init() async {
     if (!Platform.isAndroid) return;
     try {

@@ -81,6 +81,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => PostDetailPage(
           postId: n.postId,
+          // 评论、回复类消息打开后定位到那条评论
+          highlightCommentId: n.commentId,
           apiClient: widget.apiClient,
           downloadService: widget.downloadService),
     ));
@@ -153,6 +155,13 @@ class _NotificationsPageState extends State<NotificationsPage> {
                             color:
                                 n.actor.official ? plazaAccent : _colors.link,
                             fontWeight: FontWeight.w600)),
+                    if (n.actor.official)
+                      const WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Padding(
+                            padding: EdgeInsets.only(left: 3),
+                            child: PlazaOfficialBadge(size: 14),
+                          )),
                     TextSpan(text: ' ${n.action}'),
                   ]),
                   style: const TextStyle(fontSize: 15)),

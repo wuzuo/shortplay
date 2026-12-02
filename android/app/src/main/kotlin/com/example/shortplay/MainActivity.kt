@@ -81,6 +81,10 @@ class MainActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "isTv" -> result.success(isTelevision())
+                // 广场帖子显示「来自 小米」等，只用品牌；型号只给后台排查问题
+                "brand" -> result.success(
+                    mapOf("brand" to android.os.Build.BRAND, "model" to android.os.Build.MODEL),
+                )
                 else -> result.notImplemented()
             }
         }
